@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <stdbool.h>
 
 typedef int32_t cl_int;
 typedef uint32_t cl_uint;
@@ -11,7 +12,6 @@ typedef uint64_t cl_ulong;
 typedef uint64_t cl_bitfield;
 typedef intptr_t cl_platform_info;
 typedef intptr_t cl_device_info;
-typedef intptr_t cl_program_build_info;
 typedef void *cl_platform_id;
 typedef void *cl_device_id;
 typedef void *cl_context;
