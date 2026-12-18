@@ -235,10 +235,10 @@ static int run_matrix_multiply(const execution_api *api, cl_device_id device,
     cl_program program = NULL;
     cl_kernel kernel = NULL;
     cl_mem ma = NULL, mb = NULL, mc = NULL;
-#define MATMUL_STAGE(label, expression) do { \\
-    snprintf(failed_stage, stage_cap, "%s", label); \\
-    rc = (expression); \\
-    if (rc != CL_SUCCESS) goto cleanup; \\
+#define MATMUL_STAGE(label, expression) do { \
+    snprintf(failed_stage, stage_cap, "%s", label); \
+    rc = (expression); \
+    if (rc != CL_SUCCESS) goto cleanup; \
 } while (0)
     snprintf(failed_stage, stage_cap, "matmul.clCreateContext");
     context = api->create_context(NULL, 1, &device, NULL, NULL, &rc);
