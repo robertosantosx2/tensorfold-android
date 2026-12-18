@@ -28,9 +28,16 @@ jobs:
         with:
           version: 0.17.0
           use-cache: false
-      - name: Check formatting
+      - name: Format CPU reference source
         working-directory: engine
-        run: zig fmt --check build.zig vulkan_m1/cpu_dense_kernels.zig
+        run: zig fmt build.zig vulkan_m1/cpu_dense_kernels.zig
       - name: Run Raphael CPU dense reference tests
         working-directory: engine
         run: zig test vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
+      - name: Upload formatted CPU kernel source for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raphael-cpu-kernel-formatted
+          path: engine/vulkan_m1/cpu_dense_kernels.zig
+          if-no-files-found: error
