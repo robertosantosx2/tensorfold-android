@@ -97,7 +97,7 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
         cl_uint dc = 0; rc = devices(ps[i], CL_DEVICE_TYPE_ALL, 0, NULL, &dc);
         if (rc != CL_SUCCESS || dc == 0) {
             snprintf(out + strlen(out), sizeof(out) - strlen(out),
-                     "  devices: none or query failed (%d, count=%u)\n", rc, dc);
+                     "  devices: none or query failed (%s, %d, count=%u)\n", cl_error_name(rc), rc, dc);
             continue;
         }
         cl_device_id ds[8]; if (dc > 8) dc = 8;
