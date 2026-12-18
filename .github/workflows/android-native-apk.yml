@@ -30,10 +30,6 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
-      - name: Install shader compiler
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y glslc
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.0
