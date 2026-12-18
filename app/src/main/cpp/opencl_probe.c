@@ -639,16 +639,6 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
                     snprintf(out + strlen(out), sizeof(out)-strlen(out),
                              "  KERNEL_TEST=FAIL; stage=%s; error=%s (%d); max_abs_error=%.8g\n",
                              stage, cl_error_name(test_rc), test_rc, max_error);
-                    if (test_rc == -11 && api.build_info) {
-                        char build_log[2048] = {0};
-                        size_t log_size = 0;
-                        if (api.build_info(NULL, ds[k], CL_PROGRAM_BUILD_LOG,
-                                           sizeof(build_log)-1, build_log, &log_size) != CL_SUCCESS)
-                            build_log[0] = 0;
-                        if (build_log[0])
-                            snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                                     "  build_log=%s\n", build_log);
-                    }
                 }
             }
         }
