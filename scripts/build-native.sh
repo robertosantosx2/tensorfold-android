@@ -33,5 +33,15 @@ sh "$TENSORFOLD_ENGINE_DIR/vulkan_m1/build_android_lib.sh"
 
 "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/libtensorfold_chat.so" "$VK_OUT_DIR/libtensorfold_chat.so"
 "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/libtensorfold_vulkan_probe.so" "$VK_OUT_DIR/libtensorfold_vulkan_probe.so"
+"$TOOL/bin/aarch64-linux-android28-clang" -O2 -fPIC -shared "$ROOT/app/src/main/cpp/opencl_probe.c" \
+  -ldl -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_opencl_probe.so -o "$VK_OUT_DIR/libtensorfold_opencl_probe.so"
+"$TOOL/bin/aarch64-linux-android28-clang" -O2 -fPIC -shared "$ROOT/app/src/main/cpp/nnapi_probe.c" \
+  -ldl -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_nnapi_probe.so -o "$VK_OUT_DIR/libtensorfold_nnapi_probe.so"
+"$TOOL/bin/aarch64-linux-android28-clang" -O2 -march=armv8-a+simd -fPIC -shared "$ROOT/app/src/main/cpp/cpu_probe.c" \
+  -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_cpu_probe.so -o "$VK_OUT_DIR/libtensorfold_cpu_probe.so"
+
+for name in tensorfold_opencl_probe tensorfold_nnapi_probe tensorfold_cpu_probe; do
+  "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/lib${name}.so" "$VK_OUT_DIR/lib${name}.so"
+done
 rm -f "$JNI/libtensorfold_engine.so"
 echo "native libraries in $JNI"
