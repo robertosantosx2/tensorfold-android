@@ -34,6 +34,8 @@ Pure-Java tests cover valid and invalid ranges, HTTPS redirects, downgrade rejec
 
 The standalone policy suite passes all 15 range/redirect checks in GitHub Actions. The shared Android Java compile gate is now on `main`; the next PR update will compile this downloader change in the full app source set.
 
+The shared Android compile workflow now bootstraps SDK 36 directly through the runner's `sdkmanager`; this branch is being rechecked against that corrected gate.
+
 ## Acceptance
 
 - No model is marked ready until every required artifact passes integrity checks.
