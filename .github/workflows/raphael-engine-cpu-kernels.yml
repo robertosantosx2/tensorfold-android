@@ -27,24 +27,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: robertosantosx2/TensorFold
-          # Pinned to the current TensorFold PR #15 head; advance this SHA with that PR.
-          ref: 4349954d91169a1a231260330bd96ab0814de0b9
+          # Exact current head of TensorFold PR #15; advance only with that PR.
+          ref: 3800cc459eb65866687b1cf2f075d4d73be66844
           path: engine
           persist-credentials: false
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
         with:
           version: 0.17.0
           use-cache: false
-      - name: Format CPU reference source
+      - name: Check Zig formatting
         working-directory: engine
-        run: zig fmt build.zig vulkan_m1/cpu_dense_kernels.zig
+        run: zig fmt --check build.zig vulkan_m1/cpu_dense_kernels.zig
       - name: Run Raphael CPU dense reference tests
         working-directory: engine
         run: zig test vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
-      - name: Upload formatted CPU kernel source for review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: raphael-cpu-kernel-formatted
-          path: engine/vulkan_m1/cpu_dense_kernels.zig
-          if-no-files-found: error
