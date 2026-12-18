@@ -2,14 +2,24 @@
 
 ## Decision
 
-**Do not claim or enable a CPU inference fallback in the current Android port.** The pinned TensorFold engine revision (`b92329e6f02f66e12c71bcb8ae7a5312737b8679`, branch `android-0.6`) exposes two production engine families in its source/build layout:
+**Do not claim or enable a CPU inference fallback for the currently integrated LFM3-1.7B Android path.** A deeper audit of the exact pinned TensorFold tree (`b92329e6f02f66e12c71bcb8ae7a5312737b8679`) finds reusable production CPU work that the earlier high-level audit missed:
 
-- `engines/vulkan_tf`: Vulkan compute engine.
-- `engines/mlx_tf`: Apple MLX/Metal engine; its build links Objective-C and Apple Metal/Foundation frameworks.
+- `zig/build/cpu.zig` builds a native CPU server whose current model family is Qwen3.5-2B (`zig/src/families/qwen3_5/cpu.zig` and its CPU backend/forward/kernels/state modules).
+- The same pinned tree contains a separate Ling-3.0-tiny CPU decoder (`zig/src/families/ling/cpu.zig`, `cpu_forward.zig`, `cpu_gguf*.zig`) and a documented GGUF workflow.
+- LFM3 has host-side checkpoint/config, arithmetic and prefill admission tests (`zig/build/lfm3_host.zig`) and CUDA/Metal production paths, but the pinned tree does **not** expose an LFM3 CPU model forward/backend equivalent to the Qwen3.5 CPU engine.
 
-The upstream README describes TensorFold as serving on Apple Silicon and NVIDIA GPUs. The Android fork builds and packages the Vulkan shared library. No general ARM64 CPU transformer execution backend is established by the reviewed source/build entrypoints.
+Therefore this is not a generic absence of CPU inference in TensorFold. It is a **model-family gap**: CPU inference exists for other architectures, but not for the LFM3-1.7B model currently selected by the Android app. The ARM64 NEON diagnostic remains only a primitive correctness probe.
 
-This is a source/build audit, not a claim that no CPU code exists anywhere in dependencies. Host-side tests, scalar reference math, tokenizer code, memory management, and the ARM64 NEON probe are not equivalent to a production CPU model backend.
+## Exact source findings
+
+Pinned engine: `robertosantosx2/TensorFold` commit `b92329e6f02f66e12c71bcb8ae7a5312737b8679`.
+
+- `zig/build/cpu.zig`: assembles the native CPU server and explicitly wires the Qwen3.5 CPU family.
+- `zig/src/families/qwen3_5/cpu.zig`, `cpu_backend.zig`, `cpu_forward.zig`, `cpu_kernels.zig`, `cpu_mixers.zig`, `cpu_model.zig`, `cpu_ops.zig`, `cpu_pool.zig`, `cpu_qualify.zig`, and `cpu_state.zig`: existing model-specific CPU implementation to study for reusable execution, memory, threading and parity patterns.
+- `zig/src/families/ling/cpu*.zig` and `zig/tests/ling_cpu_decode.zig`: a second, separate CPU decode implementation for Ling-3.0-tiny; its documented GGUF is about 4.82 GB and is not a sensible first target for this 6 GB Android device without a measured memory admission proof.
+- `zig/build/lfm3_host.zig`, `zig/src/families/lfm3/forward.zig`, and `zig/src/families/lfm3/kernels.zig`: LFM3 host checks and model-family math, not a production CPU serving path. The model's existing native recipe is Metal-specific.
+
+The previous statement that TensorFold had only Vulkan and MLX engine families was too broad for the full pinned source tree; this revision corrects it.
 
 ## Target and constraints
 
@@ -47,9 +57,9 @@ Android fork evidence:
 
 ## Candidate implementation strategies
 
-### A. Native TensorFold CPU backend
+### A. Extend TensorFold's existing CPU engine to LFM3
 
-This would require a new engine backend, not a JNI fallback shim. Before implementation, define a backend contract for:
+This is the preferred source-native route to investigate. Reuse the CPU engine's lane/API, thread-pool, memory-admission, quantized projection and exactness patterns where model-independent. LFM3 still needs its own CPU model forward, operator wiring and checkpoint-format support; it is not a JNI fallback shim. Before implementation, define a backend contract for:
 
 - ARM64 baseline and runtime feature dispatch (NEON mandatory baseline; optional dot-product/I8MM only after CPU feature detection).
 - Supported model architectures and tensor/quantization formats for LFM3-1.7B.
