@@ -1,0 +1,39 @@
+name: LFM3 GGUF pinned host CPU smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/test-lfm3-gguf-host.sh"
+      - ".github/workflows/lfm3-gguf-host-smoke.yml"
+      - "docs/ports/raphael/LFM3-GGUF-COMPATIBILITY-2026-12-18.md"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/test-lfm3-gguf-host.sh"
+      - ".github/workflows/lfm3-gguf-host-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lfm3-host-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 8642541b255bfb5dc39cd351a178be09013a55d6
+          path: llama.cpp
+      - name: Download, verify and run official LFM3 Q4_K_M on host CPU
+        env:
+          LLAMA_CPP_DIR: ${{ github.workspace }}/llama.cpp
+        run: sh scripts/test-lfm3-gguf-host.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lfm3-gguf-host-smoke
+          path: artifacts/lfm3-host-smoke/
+          if-no-files-found: error
