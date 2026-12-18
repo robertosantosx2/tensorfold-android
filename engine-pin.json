@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/robertosantosx2/TensorFold",
-  "branch": "port/raphael-lfm3-cpu-projection-parts",
-  "commit": "d3eba6ae0ceb58282b3d9678d7aeda3c47f43acc",
+  "branch": "port/raphael-lfm3-cpu-tensor-adapter",
+  "commit": "fe7c4c934fd61a83016e1fbfc458646585e80950",
   "zig_version": "0.17.0",
   "ndk_version": "27.2",
   "library": "libtensorfold_vulkan.so (vulkan_m1/build_android_lib.sh)",
