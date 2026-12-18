@@ -6,7 +6,7 @@ on:
       - "engine-pin.json"
       - ".github/workflows/raphael-cpu-forward.yml"
   push:
-    branches: [ci/raphael-lfm3-forward-host-tests-v2]
+    branches: [main]
     paths:
       - "engine-pin.json"
       - ".github/workflows/raphael-cpu-forward.yml"
@@ -46,10 +46,6 @@ jobs:
       - name: Format and test Raphael CPU operators and incremental LFM3 forward
         working-directory: TensorFold
         run: |
-          zig fmt vulkan_m1/cpu_dense_forward.zig
-          echo "===FORMATTED_CPU_FORWARD_START==="
-          cat vulkan_m1/cpu_dense_forward.zig
-          echo "===FORMATTED_CPU_FORWARD_END==="
           zig fmt --check vulkan_m1/cpu_dense_kernels.zig vulkan_m1/cpu_dense_forward.zig
           zig test vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
           zig test --dep cpu_kernels -Mroot=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
