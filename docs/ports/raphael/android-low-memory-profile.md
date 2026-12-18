@@ -9,6 +9,7 @@ App base: current fork main, initially inherited from upstream app 0.6. Engine p
 ## Confirmed app constraints
 
 - `minSdk 28`, `targetSdk 36`, `compileSdk 36`, Java 17, arm64-v8a.
+- Native Vulkan setup requests API 1.2 (`VkApplicationInfo.apiVersion = VK_API_VERSION_1_2`) and the Android shader build targets Vulkan 1.2. The app's previous 1.1 feature check was too weak; the port now checks 1.2.
 - The app requires Vulkan 1.2 for its model execution path.
 - README's tested devices have 12 GB RAM or more. No evidence currently establishes 6 GB viability.
 - Fast mode's documented 3584 MB expert cache is for 12 GB phones and must not be copied as a 6 GB default.
