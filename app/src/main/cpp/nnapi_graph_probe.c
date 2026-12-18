@@ -57,10 +57,10 @@ static int32_t make_graph(void *lib, ANeuralNetworksModel **model_out,
     const int32_t no_fuse = 0;
     rc = set_value(*model_out, 2, &no_fuse, sizeof(no_fuse));
     if (rc) return rc;
-    const uint32_t inputs[3] = {0, 1, 2}, outputs[1] = {3};
-    rc = add_operation(*model_out, NN_ADD, 3, inputs, 1, outputs);
+    const uint32_t op_inputs[3] = {0, 1, 2}, graph_inputs[2] = {0, 1}, outputs[1] = {3};
+    rc = add_operation(*model_out, NN_ADD, 3, op_inputs, 1, outputs);
     if (rc) return rc;
-    rc = identify(*model_out, 2, inputs, 1, outputs);
+    rc = identify(*model_out, 2, graph_inputs, 1, outputs);
     if (rc) return rc;
     return finish(*model_out);
 }
@@ -74,27 +74,27 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
         snprintf(out + strlen(out), sizeof(out)-strlen(out), "STATUS: LIBRARY_UNAVAILABLE\n");
         return (*env)->NewStringUTF(env, out);
     }
-    LOAD(_Model_create, model_create_fn);
-    LOAD(_Model_free, model_free_fn);
-    LOAD(_Model_addOperand, add_operand_fn);
-    LOAD(_Model_setOperandValue, set_value_fn);
-    LOAD(_Model_addOperation, add_operation_fn);
-    LOAD(_Model_identifyInputsAndOutputs, identify_io_fn);
-    LOAD(_Model_finish, finish_model_fn);
-    LOAD(_Model_getSupportedOperationsForDevices, supported_fn);
-    LOAD(_Compilation_createForDevices, comp_create_fn);
-    LOAD(_Compilation_free, comp_free_fn);
-    LOAD(_Compilation_finish, comp_finish_fn);
-    LOAD(_Execution_create, exec_create_fn);
-    LOAD(_Execution_free, exec_free_fn);
-    LOAD(_Execution_setInput, exec_input_fn);
-    LOAD(_Execution_setOutput, exec_output_fn);
-    LOAD(_Execution_compute, compute_fn);
-    if (! _Model_create || !_Model_free || !_Model_addOperand || !_Model_setOperandValue ||
-        !_Model_addOperation || !_Model_identifyInputsAndOutputs || !_Model_finish ||
-        !_Model_getSupportedOperationsForDevices || !_Compilation_createForDevices ||
-        !_Compilation_free || !_Compilation_finish || !_Execution_create || !_Execution_free ||
-        !_Execution_setInput || !_Execution_setOutput || !_Execution_compute) {
+    LOAD(Model_create, model_create_fn);
+    LOAD(Model_free, model_free_fn);
+    LOAD(Model_addOperand, add_operand_fn);
+    LOAD(Model_setOperandValue, set_value_fn);
+    LOAD(Model_addOperation, add_operation_fn);
+    LOAD(Model_identifyInputsAndOutputs, identify_io_fn);
+    LOAD(Model_finish, finish_model_fn);
+    LOAD(Model_getSupportedOperationsForDevices, supported_fn);
+    LOAD(Compilation_createForDevices, comp_create_fn);
+    LOAD(Compilation_free, comp_free_fn);
+    LOAD(Compilation_finish, comp_finish_fn);
+    LOAD(Execution_create, exec_create_fn);
+    LOAD(Execution_free, exec_free_fn);
+    LOAD(Execution_setInput, exec_input_fn);
+    LOAD(Execution_setOutput, exec_output_fn);
+    LOAD(Execution_compute, compute_fn);
+    if (! Model_create || !Model_free || !Model_addOperand || !Model_setOperandValue ||
+        !Model_addOperation || !Model_identifyInputsAndOutputs || !Model_finish ||
+        !Model_getSupportedOperationsForDevices || !Compilation_createForDevices ||
+        !Compilation_free || !Compilation_finish || !Execution_create || !Execution_free ||
+        !Execution_setInput || !Execution_setOutput || !Execution_compute) {
         snprintf(out + strlen(out), sizeof(out)-strlen(out),
                  "STATUS: REQUIRED_NNAPI_SYMBOL_MISSING (Android 10 graph API unavailable)\n");
         dlclose(lib);
@@ -102,12 +102,12 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
     }
 
     ANeuralNetworksModel *model = NULL;
-    int32_t rc = make_graph(lib, &model, _Model_create, _Model_addOperand,
-                            _Model_setOperandValue, _Model_addOperation,
-                            _Model_identifyInputsAndOutputs, _Model_finish);
+    int32_t rc = make_graph(lib, &model, Model_create, Model_addOperand,
+                            Model_setOperandValue, Model_addOperation,
+                            Model_identifyInputsAndOutputs, Model_finish);
     if (rc) {
         snprintf(out + strlen(out), sizeof(out)-strlen(out), "MODEL_BUILD_ERROR: %d\n", rc);
-        if (model) _Model_free(model);
+        if (model) Model_free(model);
         dlclose(lib);
         return (*env)->NewStringUTF(env, out);
     }
@@ -119,7 +119,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
     get_fn get_device = (get_fn)dlsym(lib, "ANeuralNetworks_getDevice");
     if (!get_count || !get_device || get_count(&count) != 0) {
         snprintf(out + strlen(out), sizeof(out)-strlen(out), "STATUS: DEVICE_ENUMERATION_UNAVAILABLE\n");
-        _Model_free(model); dlclose(lib);
+        Model_free(model); dlclose(lib);
         return (*env)->NewStringUTF(env, out);
     }
 
@@ -135,7 +135,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
         }
         uint8_t supported = 0;
         const ANeuralNetworksDevice *devices[1] = {device};
-        rc = _Model_getSupportedOperationsForDevices(model, devices, 1, &supported);
+        rc = Model_getSupportedOperationsForDevices(model, devices, 1, &supported);
         if (rc) {
             snprintf(out + strlen(out), sizeof(out)-strlen(out),
                      "device[%u]: SUPPORT_QUERY_ERROR %d\n", i, rc);
@@ -147,21 +147,21 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
             continue;
         }
         ANeuralNetworksCompilation *comp = NULL;
-        rc = _Compilation_createForDevices(model, devices, 1, &comp);
-        if (!rc) rc = _Compilation_finish(comp);
+        rc = Compilation_createForDevices(model, devices, 1, &comp);
+        if (!rc) rc = Compilation_finish(comp);
         if (rc || !comp) {
             snprintf(out + strlen(out), sizeof(out)-strlen(out),
                      "device[%u]: COMPILE_ERROR %d\n", i, rc);
-            if (comp) _Compilation_free(comp);
+            if (comp) Compilation_free(comp);
             continue;
         }
         ANeuralNetworksExecution *exec = NULL;
-        rc = _Execution_create(comp, &exec);
+        rc = Execution_create(comp, &exec);
         float actual[4] = {0,0,0,0};
-        if (!rc) rc = _Execution_setInput(exec, 0, NULL, a, sizeof(a));
-        if (!rc) rc = _Execution_setInput(exec, 1, NULL, b, sizeof(b));
-        if (!rc) rc = _Execution_setOutput(exec, 0, NULL, actual, sizeof(actual));
-        if (!rc) rc = _Execution_compute(exec);
+        if (!rc) rc = Execution_setInput(exec, 0, NULL, a, sizeof(a));
+        if (!rc) rc = Execution_setInput(exec, 1, NULL, b, sizeof(b));
+        if (!rc) rc = Execution_setOutput(exec, 0, NULL, actual, sizeof(actual));
+        if (!rc) rc = Execution_compute(exec);
         if (rc) {
             snprintf(out + strlen(out), sizeof(out)-strlen(out),
                      "device[%u]: EXECUTION_ERROR %d\n", i, rc);
@@ -178,10 +178,10 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
                 snprintf(out + strlen(out), sizeof(out)-strlen(out),
                          "device[%u]: PARITY=FAIL\n", i);
         }
-        if (exec) _Execution_free(exec);
-        _Compilation_free(comp);
+        if (exec) Execution_free(exec);
+        Compilation_free(comp);
     }
-    _Model_free(model);
+    Model_free(model);
     dlclose(lib);
     return (*env)->NewStringUTF(env, out);
 }
