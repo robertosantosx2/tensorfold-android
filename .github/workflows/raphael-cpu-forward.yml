@@ -6,7 +6,7 @@ on:
       - "engine-pin.json"
       - ".github/workflows/raphael-cpu-forward.yml"
   push:
-    branches: [main]
+    branches: [ci/raphael-lfm3-forward-host-tests-v2]
     paths:
       - "engine-pin.json"
       - ".github/workflows/raphael-cpu-forward.yml"
