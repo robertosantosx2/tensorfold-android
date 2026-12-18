@@ -213,6 +213,84 @@ cleanup:
     return rc;
 }
 
+
+static int run_matrix_multiply(const execution_api *api, cl_device_id device,
+                               float *max_error, char *failed_stage, size_t stage_cap) {
+    const float a[6] = {1, 2, 3, 4, 5, 6};
+    const float b[6] = {7, 8, 9, 10, 11, 12};
+    const float expected[4] = {58, 64, 139, 154};
+    float actual[4] = {0, 0, 0, 0};
+    const char *source =
+        "__kernel void raphael_matmul(__global const float *a, "
+        "__global const float *b, __global float *c) { "
+        "size_t row = get_global_id(0), col = get_global_id(1); "
+        "if (row < 2 && col < 2) { "
+        "c[row * 2 + col] = a[row * 3] * b[col] + "
+        "a[row * 3 + 1] * b[2 + col] + a[row * 3 + 2] * b[4 + col]; "
+        "} }";
+    const size_t a_bytes = sizeof(a), b_bytes = sizeof(b), c_bytes = sizeof(actual);
+    cl_int rc = CL_SUCCESS;
+    cl_context context = NULL;
+    cl_command_queue queue = NULL;
+    cl_program program = NULL;
+    cl_kernel kernel = NULL;
+    cl_mem ma = NULL, mb = NULL, mc = NULL;
+#define MATMUL_STAGE(label, expression) do { \\
+    snprintf(failed_stage, stage_cap, "%s", label); \\
+    rc = (expression); \\
+    if (rc != CL_SUCCESS) goto cleanup; \\
+} while (0)
+    snprintf(failed_stage, stage_cap, "matmul.clCreateContext");
+    context = api->create_context(NULL, 1, &device, NULL, NULL, &rc);
+    if (!context || rc != CL_SUCCESS) goto cleanup;
+    snprintf(failed_stage, stage_cap, "matmul.clCreateCommandQueue");
+    queue = api->create_queue(context, device, 0, &rc);
+    if (!queue || rc != CL_SUCCESS) goto cleanup;
+    snprintf(failed_stage, stage_cap, "matmul.clCreateProgramWithSource");
+    program = api->create_program(context, 1, &source, NULL, &rc);
+    if (!program || rc != CL_SUCCESS) goto cleanup;
+    MATMUL_STAGE("matmul.clBuildProgram", api->build_program(program, 1, &device, "-cl-std=CL1.2", NULL, NULL));
+    snprintf(failed_stage, stage_cap, "matmul.clCreateKernel");
+    kernel = api->create_kernel(program, "raphael_matmul", &rc);
+    if (!kernel || rc != CL_SUCCESS) goto cleanup;
+    snprintf(failed_stage, stage_cap, "matmul.clCreateBuffer(A)");
+    ma = api->create_buffer(context, CL_MEM_READ_ONLY, a_bytes, NULL, &rc);
+    if (!ma || rc != CL_SUCCESS) goto cleanup;
+    snprintf(failed_stage, stage_cap, "matmul.clCreateBuffer(B)");
+    mb = api->create_buffer(context, CL_MEM_READ_ONLY, b_bytes, NULL, &rc);
+    if (!mb || rc != CL_SUCCESS) goto cleanup;
+    snprintf(failed_stage, stage_cap, "matmul.clCreateBuffer(C)");
+    mc = api->create_buffer(context, CL_MEM_WRITE_ONLY, c_bytes, NULL, &rc);
+    if (!mc || rc != CL_SUCCESS) goto cleanup;
+    MATMUL_STAGE("matmul.write(A)", api->write_buffer(queue, ma, CL_TRUE, 0, a_bytes, a, 0, NULL, NULL));
+    MATMUL_STAGE("matmul.write(B)", api->write_buffer(queue, mb, CL_TRUE, 0, b_bytes, b, 0, NULL, NULL));
+    MATMUL_STAGE("matmul.set_arg(0)", api->set_arg(kernel, 0, sizeof(ma), &ma));
+    MATMUL_STAGE("matmul.set_arg(1)", api->set_arg(kernel, 1, sizeof(mb), &mb));
+    MATMUL_STAGE("matmul.set_arg(2)", api->set_arg(kernel, 2, sizeof(mc), &mc));
+    const size_t global_size[2] = {2, 2};
+    MATMUL_STAGE("matmul.enqueue", api->enqueue_kernel(queue, kernel, 2, NULL, global_size, NULL, 0, NULL, NULL));
+    MATMUL_STAGE("matmul.finish", api->finish_queue(queue));
+    MATMUL_STAGE("matmul.read", api->read_buffer(queue, mc, CL_TRUE, 0, c_bytes, actual, 0, NULL, NULL));
+    *max_error = 0.0f;
+    for (int i = 0; i < 4; ++i) {
+        if (!isfinite(actual[i])) { *max_error = INFINITY; break; }
+        const float error = fabsf(actual[i] - expected[i]);
+        if (error > *max_error) *max_error = error;
+    }
+    snprintf(failed_stage, stage_cap, "complete");
+    rc = CL_SUCCESS;
+cleanup:
+    if (mc) api->release_mem(mc);
+    if (mb) api->release_mem(mb);
+    if (ma) api->release_mem(ma);
+    if (kernel) api->release_kernel(kernel);
+    if (program) api->release_program(program);
+    if (queue) api->release_queue(queue);
+    if (context) api->release_context(context);
+#undef MATMUL_STAGE
+    return rc;
+}
+
 #define LOAD_API(field, symbol, type) api.field = (type)dlsym(lib, symbol)
 
 JNIEXPORT jstring JNICALL
@@ -319,6 +397,19 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
                     snprintf(out + strlen(out), sizeof(out)-strlen(out),
                              "  KERNEL_TEST=FAIL; stage=%s; error=%s (%d); max_abs_error=%.8g\n",
                              stage, cl_error_name(test_rc), test_rc, max_error);
+                }
+                float matmul_error = INFINITY;
+                char matmul_stage[96] = "not_started";
+                cl_int matmul_rc = run_matrix_multiply(&api, ds[k], &matmul_error,
+                                                       matmul_stage, sizeof(matmul_stage));
+                if (matmul_rc == CL_SUCCESS && matmul_error <= 1e-5f) {
+                    snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                             "  MATMUL_TEST=PASS; shape=2x3*3x2; max_abs_error=%.8g\\n",
+                             matmul_error);
+                } else {
+                    snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                             "  MATMUL_TEST=FAIL; stage=%s; error=%s (%d); max_abs_error=%.8g\\n",
+                             matmul_stage, cl_error_name(matmul_rc), matmul_rc, matmul_error);
                 }
             }
         }
