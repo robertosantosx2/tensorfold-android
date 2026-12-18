@@ -13,12 +13,12 @@ final class NnapiProbe {
                 System.loadLibrary("tensorfold_nnapi_probe");
                 loaded = true;
             }
-            report = probeNative();
+            report = probeNative() + "\\n" + probeGraphNative();
         } catch (LinkageError | RuntimeException e) {
             report = "NNAPI capability probe unavailable: " + e.getMessage();
         }
         return report;
     }
 
-    private static native String probeNative();
+    private static native String probeNative();\n    private static native String probeGraphNative();
 }
