@@ -28,6 +28,10 @@ sh "$TENSORFOLD_ENGINE_DIR/vulkan_m1/build_android_lib.sh"
 
 # Debug info would carry the build machine's paths; the app ships stripped libraries.
 "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/libtensorfold_vulkan.so" "$VK_OUT_DIR/libtensorfold_vulkan.so"
+"$TOOL/bin/aarch64-linux-android28-clang" -O2 -fPIC -shared "$ROOT/app/src/main/cpp/vulkan_probe.c" \
+  -lvulkan -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_vulkan_probe.so -o "$VK_OUT_DIR/libtensorfold_vulkan_probe.so"
+
 "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/libtensorfold_chat.so" "$VK_OUT_DIR/libtensorfold_chat.so"
+"$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/libtensorfold_vulkan_probe.so" "$VK_OUT_DIR/libtensorfold_vulkan_probe.so"
 rm -f "$JNI/libtensorfold_engine.so"
 echo "native libraries in $JNI"
