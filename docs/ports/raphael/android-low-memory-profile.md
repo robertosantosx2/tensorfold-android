@@ -31,6 +31,8 @@ The app already has resumable downloads and SHA-256 model verification; the cata
 5. Exercise cold load, prefill, decode, voice concurrency, repeated sessions, and low-memory recovery.
 6. Make GPU self-check fail closed and expose actionable diagnostics without chat contents.
 
+The shared Android Java compile gate has now been merged to `main`; the next PR update will exercise this branch against the same Android 0.6 compile task.
+
 ## Acceptance
 
 - No claim that 6 GB is sufficient without on-device load/prefill/decode evidence.
