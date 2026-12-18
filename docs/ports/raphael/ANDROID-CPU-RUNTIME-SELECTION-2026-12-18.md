@@ -1,6 +1,6 @@
 # Raphael Android CPU runtime selection (2026-12-18)
 
-**Decision: advance llama.cpp as the first CPU-backend implementation candidate; do not yet claim it runs on Raphael.** Keep the existing TensorFold Vulkan path intact for compatible devices. Add a separate, explicitly selected CPU route for LFM3-1.7B only, subject to the gates below.
+**Decision: treat llama.cpp as an auxiliary LFM3 CPU runtime experiment, not as TensorFold's CPU backend.** The TensorFold port remains on its pinned engine; its Vulkan path is inadmissible on Raphael and no TensorFold CPU transformer backend is demonstrated. Do not silently substitute another engine. A separate llama.cpp route is only an optional product choice if a second engine is explicitly accepted and labelled.
 
 Target: Xiaomi Mi 9T Pro (raphael), Snapdragon 855 / SM8150, ARM64, Android 10 / API 29, Adreno 640. Preserve the installed Android system. This is a source/build investigation; it does not authorize installation or device mutation.
 
@@ -12,9 +12,9 @@ The app pins TensorFold `android-0.6` at `b92329e6f02f66e12c71bcb8ae7a5312737b86
 
 | Candidate | LFM3 evidence | Android ARM64 CPU evidence | Main risk | Decision |
 |---|---|---|---|---|
-| **llama.cpp** | Official LiquidAI GGUF repository; upstream LFM3 support merged in PR #31252 and model verified against the reference HF implementation | Upstream documents Android `arm64-v8a` NDK builds and CPU runtime dispatch; Android sample exists | Must pin a known-good commit, build the library for API 28+, verify Q4 model loading and actual Raphael memory/speed | **Primary candidate** |
+| **llama.cpp (auxiliary)** | Official LiquidAI GGUF repository; upstream LFM3 support merged in PR #31252 and model verified against the reference HF implementation | Upstream documents Android `arm64-v8a` NDK builds and CPU runtime dispatch; Android sample exists | Not TensorFold; must remain isolated and explicitly approved; Raphael memory/speed unknown | Optional secondary-runtime experiment only |
 | ExecuTorch XNNPACK | Third-party `experimentalmachines/LFM3-1.7B-ExecuTorch` export; its README says the model is traced from ExecuPack and matches reference FP32 logits | ExecuTorch supplies Android AAR/JNI and XNNPACK/portable kernels for arm64-v8a | Third-party export, custom ops/runtime compatibility, packaging size, exact quantized artifact and chat-template integration | Secondary comparison only |
-| New TensorFold CPU engine | No production CPU transformer backend in the pinned engine | No Android CPU engine to reuse in the current pin | Reimplement all LFM3 operators, checkpoint loader, tokenizer, quantization and sampling | Do not start before comparative evidence shows a clear advantage |
+| New TensorFold CPU engine | No production CPU transformer backend in the pinned engine | No Android CPU engine to reuse in the current pin | Requires TensorFold-native operator/model support, checkpoint loader, tokenizer, quantization and sampling | Required investigation for a strict TensorFold port |
 
 ### Grounded upstream references
 
@@ -32,7 +32,9 @@ The app pins TensorFold `android-0.6` at `b92329e6f02f66e12c71bcb8ae7a5312737b86
 
 The current app asset `lfm3-1.7b.manifest.json` pins `LiquidAI/LFM3-1.7B` revision `f382538cba9c99c6706a608e91c567c7b530b751` and downloads the BF16 `model.safetensors` (3,457,635,448 bytes), tokenizer/config/template and license. The pinned TensorFold Vulkan path quantizes that source during load. The official GGUF candidate is a different repository and artifact (`LiquidAI/LFM3-1.7B-GGUF`, Q4_K_M or QAD Q4_0). The CPU integration must add a separate immutable GGUF manifest/model folder and route it only to llama.cpp; do not silently replace the existing BF16 manifest or feed a GGUF file to the Vulkan loader.
 
-## Recommended integration shape
+## Optional secondary-runtime shape (only with explicit scope approval)
+
+This path does **not** satisfy TensorFold CPU-backend acceptance. If a separate LFM3 runtime is explicitly approved, it must remain isolated:
 
 1. Build llama.cpp as an isolated, pinned Android `arm64-v8a` native dependency using the NDK. Initial build target: Android API 28, portable CPU, no Vulkan, no OpenCL, no CUDA, no server binary, no OpenMP dependency unless measured necessary.
 2. Embed the llama.cpp library through a dedicated JNI adapter. Do not route it through `tf_vk_chat_generate_messages` or the legacy Vulkan alias.
@@ -68,6 +70,6 @@ The current app asset `lfm3-1.7b.manifest.json` pins `LiquidAI/LFM3-1.7B` revisi
 - ExecuTorch's Android AAR availability does not prove that a third-party LFM3 export runs on API 29 or this device.
 - No APK has been installed and no phone state has been changed.
 
-## Next implementation PR
+## Next implementation decision
 
-If this selection is accepted by source inspection and CI, the next PR should add only the pinned llama.cpp Android build + JNI adapter behind a disabled-by-default backend flag, with host/JNI tests and no model auto-download. A separate device-validation PR must follow user-authorized installation and collect the receipts above.
+For the stated TensorFold port, the next engineering work should investigate a TensorFold-native ARM64 CPU backend and prove LFM3 operator/checkpoint compatibility. The existing llama.cpp build and host smoke are auxiliary evidence only. Do not wire llama.cpp into the default chat path unless the user explicitly accepts a second inference engine; if approved, add it behind a separately named backend and model ID with isolated JNI/manifest and its own acceptance report.
