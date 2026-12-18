@@ -1,9 +1,12 @@
 name: Model download policy unit tests
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
-      - port/raphael-model-catalog-integrity
+      - main
 
 permissions:
   contents: read
