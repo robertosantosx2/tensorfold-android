@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/robertosantosx2/TensorFold",
-  "branch": "port/raphael-lfm3-cpu-forward-v2",
-  "commit": "4d4fdd3fbaa80b709fd8eeba3c37d9a78e4cfa08",
+  "branch": "port/raphael-lfm3-memory-admission-v2",
+  "commit": "b0dab058821932d7145d4c88027eb827b4c49226",
   "zig_version": "0.17.0",
   "ndk_version": "27.2",
   "library": "libtensorfold_vulkan.so (vulkan_m1/build_android_lib.sh)",
