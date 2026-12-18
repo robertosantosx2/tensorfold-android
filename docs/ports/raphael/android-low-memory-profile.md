@@ -15,6 +15,12 @@ App base: current fork main, initially inherited from upstream app 0.6. Engine p
 - LFM3-1.7B uses the engine's shared dense Vulkan path (`vk_dense.zig`), not an independent LFM3 Vulkan backend.
 - App engine pin must remain explicit and reproducible.
 
+## Current source audit
+
+The app already has a device warning in `DeviceSupport`, but its small-model warning said the model "may well run" on any untested device. That wording overstates the evidence for Raphael. A pure-Java `ModelDeviceAdmission` policy now reports the actual tested baseline (Adreno 840 and 10 GiB reported RAM), keeps Adreno 640 / 6 GB as UNTESTED, and explicitly says download remains allowed while inference is unverified. Five host-side scenarios cover the warning behavior.
+
+The app already has resumable downloads and SHA-256 model verification; the catalog workstream should audit edge cases and tests rather than replace these systems wholesale.
+
 ## Work items
 
 1. Trace the existing startup/device diagnostics and identify the correct place for a read-only device capability profile.
