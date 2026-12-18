@@ -20,7 +20,7 @@ final class ModelSpec {
     volatile String label;
     final String dirName;
     final String manifestAsset;
-    /** The native engine in this build runs it. A model without one is listed only for testing (see offered). */
+    /** The app build contains an engine path for this model family; this does not assert compatibility with the current device. */
     final boolean engineReady;
     /** One line for the start screen: size class, weight format. */
     final String summary;
