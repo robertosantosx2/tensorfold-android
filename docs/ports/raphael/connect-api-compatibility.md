@@ -30,6 +30,8 @@ The fork now contains the upstream `ConnectTools` implementation and tests, adap
 
 The Connect protocol tests pass in GitHub Actions. The shared Android Java compile gate is now on `main`; the next PR update will compile the ConnectServer integration against the full app source set.
 
+The shared Android compile workflow now bootstraps SDK 36 directly through the runner's `sdkmanager`; this branch is being rechecked against that corrected gate.
+
 ## Acceptance
 
 - No claim of full OpenAI compatibility; document tested subset.
