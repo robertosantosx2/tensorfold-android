@@ -48,10 +48,14 @@ jobs:
         working-directory: TensorFold
         run: |
           zig fmt vulkan_m1/cpu_dense_forward.zig
+          zig fmt vulkan_m1/cpu_dense_weights.zig
           echo '===CPU_FORWARD_FORMATTED_START==='
           cat vulkan_m1/cpu_dense_forward.zig
           echo '===CPU_FORWARD_FORMATTED_END==='
-          zig fmt --check vulkan_m1/cpu_dense_kernels.zig vulkan_m1/cpu_dense_forward.zig
+          echo '===CPU_WEIGHTS_FORMATTED_START==='
+          cat vulkan_m1/cpu_dense_weights.zig
+          echo '===CPU_WEIGHTS_FORMATTED_END==='
+          zig fmt --check vulkan_m1/cpu_dense_kernels.zig vulkan_m1/cpu_dense_forward.zig vulkan_m1/cpu_dense_weights.zig
           zig test vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
           zig test vulkan_m1/cpu_memory_budget.zig -O ReleaseFast
           zig test --dep cpu_kernels -Mroot=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
