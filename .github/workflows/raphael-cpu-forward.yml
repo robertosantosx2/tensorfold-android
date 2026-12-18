@@ -1,0 +1,51 @@
+name: Raphael TensorFold CPU forward tests
+
+on:
+  pull_request:
+    paths:
+      - "engine-pin.json"
+      - ".github/workflows/raphael-cpu-forward.yml"
+  push:
+    branches: [main]
+    paths:
+      - "engine-pin.json"
+      - ".github/workflows/raphael-cpu-forward.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raphael-cpu-forward-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu-forward:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Read pinned TensorFold engine revision
+        id: engine
+        run: |
+          echo "repository=$(jq -r '.repository' engine-pin.json | sed 's#^https://github.com/##; s#\\.git$##')" >> "$GITHUB_OUTPUT"
+          echo "ref=$(jq -r '.commit' engine-pin.json)" >> "$GITHUB_OUTPUT"
+      - name: Check out pinned TensorFold engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ${{ steps.engine.outputs.repository }}
+          ref: ${{ steps.engine.outputs.ref }}
+          path: TensorFold
+          persist-credentials: false
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.17.0
+          use-cache: false
+      - name: Format and test Raphael CPU operators and incremental LFM3 forward
+        working-directory: TensorFold
+        run: |
+          zig fmt --check vulkan_m1/cpu_dense_kernels.zig vulkan_m1/cpu_dense_forward.zig
+          zig test vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
+          zig test --dep cpu_kernels -Mroot=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
