@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <dlfcn.h>
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -24,14 +25,14 @@ typedef int32_t (*set_value_fn)(ANeuralNetworksModel *, int32_t, const void *, s
 typedef int32_t (*add_operation_fn)(ANeuralNetworksModel *, int32_t, uint32_t, const uint32_t *, uint32_t, const uint32_t *);
 typedef int32_t (*identify_io_fn)(ANeuralNetworksModel *, uint32_t, const uint32_t *, uint32_t, const uint32_t *);
 typedef int32_t (*finish_model_fn)(ANeuralNetworksModel *);
-typedef int32_t (*supported_fn)(const ANeuralNetworksModel *, const ANeuralNetworksDevice *const *, uint32_t, uint8_t *);
+typedef int32_t (*supported_fn)(const ANeuralNetworksModel *, const ANeuralNetworksDevice *const *, uint32_t, bool *);
 typedef int32_t (*comp_create_fn)(ANeuralNetworksModel *, const ANeuralNetworksDevice *const *, uint32_t, ANeuralNetworksCompilation **);
 typedef void (*comp_free_fn)(ANeuralNetworksCompilation *);
 typedef int32_t (*comp_finish_fn)(ANeuralNetworksCompilation *);
 typedef int32_t (*exec_create_fn)(ANeuralNetworksCompilation *, ANeuralNetworksExecution **);
 typedef void (*exec_free_fn)(ANeuralNetworksExecution *);
-typedef int32_t (*exec_input_fn)(ANeuralNetworksExecution *, int32_t, const void *, const void *, size_t);
-typedef int32_t (*exec_output_fn)(ANeuralNetworksExecution *, int32_t, const void *, void *, size_t);
+typedef int32_t (*exec_input_fn)(ANeuralNetworksExecution *, int32_t, const OperandType *, const void *, size_t);
+typedef int32_t (*exec_output_fn)(ANeuralNetworksExecution *, int32_t, const OperandType *, void *, size_t);
 typedef int32_t (*compute_fn)(ANeuralNetworksExecution *);
 
 #define NN_TENSOR_FLOAT32 3
@@ -133,7 +134,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
                      "device[%u]: DEVICE_QUERY_ERROR %d\n", i, rc);
             continue;
         }
-        uint8_t supported = 0;
+        bool supported = false;
         const ANeuralNetworksDevice *devices[1] = {device};
         rc = Model_getSupportedOperationsForDevices(model, devices, 1, &supported);
         if (rc) {
@@ -168,6 +169,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
         } else {
             float max_error = 0.0f;
             for (int j = 0; j < 4; ++j) {
+                if (!isfinite(actual[j])) { max_error = INFINITY; break; }
                 float e = fabsf(actual[j] - expected[j]);
                 if (e > max_error) max_error = e;
             }
