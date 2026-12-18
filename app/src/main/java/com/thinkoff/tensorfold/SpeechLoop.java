@@ -78,7 +78,12 @@ final class SpeechLoop {
         if (tts != null) tts.shutdown();
         tts = new TextToSpeech(activity, status -> main.post(() -> {
             initializing = false;
-            if (destroyed) { if (tts != null) tts.shutdown(); return; }
+            if (destroyed || !active) {
+                if (tts != null) { tts.shutdown(); tts = null; }
+                ready = false;
+                normalVoice = null;
+                return;
+            }
             if (status != TextToSpeech.SUCCESS) { fail("Speech output is unavailable."); return; }
             // Never silently fall back to a voice that requires a network connection.
             String lang = Locale.getDefault().getLanguage();
@@ -248,7 +253,17 @@ final class SpeechLoop {
         disposeRecognizer();
         speechEpoch++;
         pending = 0;
-        if (tts != null) tts.stop();
+        if (tts != null) {
+            tts.stop();
+            // The TTS service can hold a noticeable resident footprint. Keep it only while Voice is enabled.
+            // If initialization is still in flight, its callback releases the engine once it observes !active.
+            if (!initializing) {
+                tts.shutdown();
+                tts = null;
+                ready = false;
+                normalVoice = null;
+            }
+        }
         host.voiceActive(false);
     }
     void background() {
