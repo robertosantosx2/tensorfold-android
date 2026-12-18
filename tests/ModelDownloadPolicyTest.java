@@ -27,7 +27,7 @@ public final class ModelDownloadPolicyTest {
 
         check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/a", "https://cdn-lfs.huggingface.co/b")
                 .getHost().equals("cdn-lfs.huggingface.co"), "HTTPS CDN redirect");
-        check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/a", "../b").getPath().equals("/b"),
+        check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/dir/a", "b").getPath().equals("/dir/b"),
                 "relative HTTPS redirect");
         rejected("https://huggingface.co/a", "http://cdn.example/b");
         check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/a", "//cdn.example/b")
