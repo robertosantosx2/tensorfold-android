@@ -40,7 +40,8 @@ jobs:
       - name: Build pinned Vulkan engine and JNI libraries
         run: |
           export TENSORFOLD_ENGINE_DIR="$GITHUB_WORKSPACE/engine"
-          export ANDROID_NDK_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/ndk/27.2.12479018"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_NDK_HOME="$SDK_ROOT/ndk/27.2.12479018"
           export NDK_HOST_TAG=linux-x86_64
           export ZIG=zig
           sh scripts/build-native.sh
