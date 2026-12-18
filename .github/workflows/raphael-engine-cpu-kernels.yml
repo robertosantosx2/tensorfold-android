@@ -28,7 +28,7 @@ jobs:
         with:
           repository: robertosantosx2/TensorFold
           # Pinned to the current TensorFold PR #15 head; advance this SHA with that PR.
-          ref: 07ccac15189c161bb7d8b1b97abadfcbf40daadb
+          ref: 4349954d91169a1a231260330bd96ab0814de0b9
           path: engine
           persist-credentials: false
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
