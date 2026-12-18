@@ -4,7 +4,14 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [fix/voice-locale-preference]
+    branches: [main]
+    paths:
+      - "app/src/main/java/com/thinkoff/tensorfold/RecognitionModePolicy.java"
+      - "app/src/main/java/com/thinkoff/tensorfold/SpeechLocalePolicy.java"
+      - "tests/RecognitionModePolicyTest.java"
+      - "tests/SpeechLocalePolicyTest.java"
+      - "scripts/test-speech-locale.sh"
+      - ".github/workflows/raphael-voice-locale.yml"
 
 permissions:
   contents: read
