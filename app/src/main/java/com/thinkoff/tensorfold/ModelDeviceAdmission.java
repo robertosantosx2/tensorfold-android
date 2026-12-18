@@ -20,15 +20,15 @@ final class ModelDeviceAdmission {
     /** Small-model success has only been demonstrated on Adreno 840-class devices with at least 10 GB reported RAM. */
     static final int SMALLEST_TESTED_ADRENO = 840;
     static final long SMALLEST_TESTED_RAM_BYTES = 10_000L * 1024 * 1024;
-    static final int REQUIRED_VULKAN = 0x00401000; // VK_API_VERSION_1_1
+    static final int REQUIRED_VULKAN = 0x00402000; // VK_API_VERSION_1_2
     private static final Pattern ADRENO = Pattern.compile("Adreno[^0-9]*([0-9]{3})");
 
     private ModelDeviceAdmission() {}
 
-    static Verdict judgeSmall(String gpu, long ramBytes, boolean vulkan11) {
-        if (!vulkan11) {
+    static Verdict judgeSmall(String gpu, long ramBytes, boolean vulkan12) {
+        if (!vulkan12) {
             return new Verdict(Level.TOO_OLD,
-                    "This phone doesn't report Vulkan 1.1, which the model's GPU code needs.");
+                    "This phone doesn't report Vulkan 1.2, which the model's GPU code needs.");
         }
 
         Matcher matcher = ADRENO.matcher(gpu == null ? "" : gpu);
