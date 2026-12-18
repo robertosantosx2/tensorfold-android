@@ -27,5 +27,7 @@ jobs:
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - name: Run existing pure-Java voice/text tests
         run: sh scripts/test-voice-text.sh
+      - name: Test native backend dispatch (host C)
+        run: sh scripts/test-native-backend-dispatch.sh
       - name: Compile GitHub APK Java sources
         run: ./gradlew :app:compileGithubDebugJavaWithJavac --no-daemon
