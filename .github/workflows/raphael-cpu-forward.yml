@@ -43,7 +43,7 @@ jobs:
         with:
           version: 0.17.0
           use-cache: false
-      # Pin validation includes the synthetic forward fixture; real checkpoint integration is a separate gate.
+      # Pin validation includes the synthetic forward fixture and shared embedding-row decode; checkpoint integration remains separate.
       - name: Format and test Raphael CPU operators and incremental LFM3 forward
         working-directory: TensorFold
         run: |
