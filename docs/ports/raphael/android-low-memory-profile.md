@@ -37,6 +37,8 @@ Do not switch LFM3 to 4-bit just to force a fit. The engine source records subst
 
 Sources: [LFM3-1.7B config](https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/config.json) · [LFM3-1.7B model card](https://huggingface.co/LiquidAI/LFM3-1.7B).
 
+The pinned Android 0.6 engine now includes fail-closed checks for Vulkan 1.2, 16-bit storage buffers, descriptor counts, push-constant limits, and ranged-buffer alignment/bounds. This change still requires a device run to determine whether Adreno 640 meets those requirements.
+
 ## Work items
 
 1. Trace the existing startup/device diagnostics and identify the correct place for a read-only device capability profile.
