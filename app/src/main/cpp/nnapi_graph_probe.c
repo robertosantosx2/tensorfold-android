@@ -276,7 +276,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
                            matmul_stage, sizeof(matmul_stage));
     if (rc) {
         snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                 "BATCH_MATMUL_MODEL_BUILD_ERROR: stage=%s code=%d (%s)\\n",
+                 "BATCH_MATMUL_MODEL_BUILD_ERROR: stage=%s code=%d (%s)\n",
                  matmul_stage, rc, nnapi_error_name(rc));
         if (matmul_model) Model_free(matmul_model);
     } else {
@@ -288,7 +288,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
             rc = get_device(i, &device);
             if (rc || !device) {
                 snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                         "BATCH_MATMUL device[%u]: DEVICE_QUERY_ERROR %d (%s)\\n",
+                         "BATCH_MATMUL device[%u]: DEVICE_QUERY_ERROR %d (%s)\n",
                          i, rc, nnapi_error_name(rc));
                 continue;
             }
@@ -297,7 +297,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
             rc = Model_getSupportedOperationsForDevices(matmul_model, devices, 1, mat_supported);
             if (rc || !mat_supported[0]) {
                 snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                         "BATCH_MATMUL device[%u]: %s\\n", i,
+                         "BATCH_MATMUL device[%u]: %s\n", i,
                          rc ? "SUPPORT_QUERY_ERROR" : "UNSUPPORTED");
                 continue;
             }
@@ -306,7 +306,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
             if (!rc && mat_comp) rc = Compilation_finish(mat_comp);
             if (rc || !mat_comp) {
                 snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                         "BATCH_MATMUL device[%u]: COMPILE_ERROR %d (%s)\\n",
+                         "BATCH_MATMUL device[%u]: COMPILE_ERROR %d (%s)\n",
                          i, rc, nnapi_error_name(rc));
                 if (mat_comp) Compilation_free(mat_comp);
                 continue;
@@ -320,7 +320,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
             if (!rc) rc = Execution_compute(mat_exec);
             if (rc) {
                 snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                         "BATCH_MATMUL device[%u]: EXECUTION_ERROR %d (%s)\\n",
+                         "BATCH_MATMUL device[%u]: EXECUTION_ERROR %d (%s)\n",
                          i, rc, nnapi_error_name(rc));
             } else {
                 float max_error = 0.0f;
@@ -330,7 +330,7 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
                     if (error > max_error) max_error = error;
                 }
                 snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                         "BATCH_MATMUL device[%u]: %s; shape=2x3*3x2; max_abs_error=%.8g\\n",
+                         "BATCH_MATMUL device[%u]: %s; shape=2x3*3x2; max_abs_error=%.8g\n",
                          i, max_error <= 1e-5f ? "EXECUTION_PASS" : "PARITY_FAIL", max_error);
             }
             if (mat_exec) Execution_free(mat_exec);
