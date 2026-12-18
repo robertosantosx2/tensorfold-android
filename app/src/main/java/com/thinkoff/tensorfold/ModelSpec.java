@@ -8,9 +8,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A model the app can download and run: its name, its folder under the app's files, and the manifest asset that
- * lists its files. Everything that used to say "the model folder" asks the selected spec instead, so a second model
- * is one more entry here plus an engine that runs it.
+ * A model known to the app: its name, download folder and manifest. `engineReady` is a separate, evidence-based gate;
+ * a manifest or download path alone never establishes that the pinned engine supports the model architecture.
  *
  * Qwen4 keeps the folder "model" that every installed copy already has, so an update moves no files.
  */
@@ -66,7 +65,7 @@ final class ModelSpec {
      * (3.5 GB), every weight on the GPU in 8 bits like MiniCPM5-2B. Its licence travels with the download.
      */
     static final ModelSpec LFM3_1_7B = new ModelSpec("lfm3-1.7b", "LFM3-1.7B",
-            "1.7B dense · 8-bit on the phone", "lfm3-1.7b", "lfm3-1.7b.manifest.json", true,
+            "1.7B dense · 8-bit on the phone", "lfm3-1.7b", "lfm3-1.7b.manifest.json", false,
             "The smallest download. For short questions and quick drafts.");
 
     /**
