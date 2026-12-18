@@ -267,7 +267,7 @@ final class ConnectServer {
         if (tools.required && call == null && finish.equals("stop")) {
             String message = "The model did not produce the required function call.";
             if (stream) {
-                out.write(ConnectHttp.event("{\\"error\\":{\\"message\\":" + ConnectHttp.quote(message) + ",\\"type\\":\\"server_error\\"}}"));
+                out.write(ConnectHttp.event("{\"error\":{\"message\":" + ConnectHttp.quote(message) + ",\"type\":\"server_error\"}}"));
                 out.write(ConnectHttp.DONE);
             } else {
                 out.write(ConnectHttp.error(500, "server_error", message));
@@ -284,22 +284,22 @@ final class ConnectServer {
             out.write(ConnectHttp.DONE);
         } else {
             String message = call != null ? ConnectTools.assistantCall(call, false)
-                    : "{\\"role\\":\\"assistant\\",\\"content\\":" + ConnectHttp.quote(text.toString()) + "}";
-            String json = "{\\"id\\":\\""+id+"\\",\\"object\\":\\"chat.completion\\",\\"created\\":"+created+",\\"model\\":\\""+modelId(app)
-                    +"\\",\\"choices\\":[{\\"index\\":0,\\"message\\":"+message+",\\"finish_reason\\":\\""+finish
-                    +"\\"}],\\"usage\\":{\\"completion_tokens\\":"+pieces[0]+"}}";
+                    : "{\"role\":\"assistant\",\"content\":" + ConnectHttp.quote(text.toString()) + "}";
+            String json = "{\"id\":\""+id+"\",\"object\":\"chat.completion\",\"created\":"+created+",\"model\":\""+modelId(app)
+                    +"\",\"choices\":[{\"index\":0,\"message\":"+message+",\"finish_reason\":\""+finish
+                    +"\"}],\"usage\":{\"completion_tokens\":"+pieces[0]+"}}";
             out.write(ConnectHttp.response(200, json));
         }
         Log.i(TAG, "answered " + pkg + ", " + pieces[0] + " pieces, " + finish);
     }
 
     private String chunk(String id, long created, String delta, String finish) {
-        return event(id, created, delta == null ? "{}" : "{\\"content\\":" + ConnectHttp.quote(delta) + "}", finish);
+        return event(id, created, delta == null ? "{}" : "{\"content\":" + ConnectHttp.quote(delta) + "}", finish);
     }
 
     private String event(String id, long created, String delta, String finish) {
-        return "{\\"id\\":\\""+id+"\\",\\"object\\":\\"chat.completion.chunk\\",\\"created\\":"+created+",\\"model\\":\\""+modelId(app)
-                +"\\",\\"choices\\":[{\\"index\\":0,\\"delta\\":"+delta
-                +",\\"finish_reason\\":"+(finish==null?"null":"\\""+finish+"\\"")+"}]}";
+        return "{\"id\":\""+id+"\",\"object\":\"chat.completion.chunk\",\"created\":"+created+",\"model\":\""+modelId(app)
+                +"\",\"choices\":[{\"index\":0,\"delta\":"+delta
+                +",\"finish_reason\":"+(finish==null?"null":"\""+finish+"\"")+"}]}";
     }
 }
