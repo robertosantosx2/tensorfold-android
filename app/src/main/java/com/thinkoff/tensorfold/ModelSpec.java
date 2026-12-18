@@ -73,9 +73,9 @@ final class ModelSpec {
      * (10.5 GB). Experts are read from storage into a cache like Qwen4's; the other weights are kept in 8 bits.
      */
     static final ModelSpec MINICPM5_15B = new ModelSpec("minicpm5-15b", "MiniCPM5-15B",
-            "15B MoE · NVFP4 experts", "minicpm5-15b", "minicpm5-15b.manifest.json", true,
-            "In between: knows more than the small ones, a smaller download than Qwen4.");
-    /** Its converted files are on Hugging Face since 17 Dec 2026. false: it shows only on a phone that has them. */
+            "15B MoE · NVFP4 experts · unsupported", "minicpm5-15b", "minicpm5-15b.manifest.json", false,
+            "Unavailable: the pinned TensorFold engine does not yet support minicpm5_moe.");
+    /** The converted checkpoint is tagged minicpm5_moe; the pinned TensorFold parser does not support that architecture. */
     private static final boolean MINICPM5_15B_PUBLISHED = true;
 
     private static final List<ModelSpec> ALL = Collections.unmodifiableList(
