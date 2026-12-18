@@ -32,6 +32,8 @@ Spanish support follows the device's default locale and installed offline recogn
 6. Account for recognizer/TTS memory and service startup when defining low-memory admission.
 7. Provide explicit diagnostics and a useful text-only mode when offline voice services are unavailable.
 
+The shared Android Java compile gate has now been merged to `main`; the next PR update will compile the TTS lifecycle change as part of the Android 0.6 app. No compile result is claimed yet.
+
 ## Acceptance
 
 - No network speech fallback.
