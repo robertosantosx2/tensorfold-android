@@ -28,6 +28,8 @@ The fork now contains the upstream `ConnectTools` implementation and tests, adap
 6. Test client isolation, disconnect/cancellation, server lifecycle, and Android background restrictions.
 7. Document exact supported API subset and limitations.
 
+The Connect protocol tests pass in GitHub Actions. The shared Android Java compile gate is now on `main`; the next PR update will compile the ConnectServer integration against the full app source set.
+
 ## Acceptance
 
 - No claim of full OpenAI compatibility; document tested subset.
