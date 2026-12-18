@@ -3,8 +3,28 @@ name: Android native engine and APK build
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "gradlew"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "scripts/build-native.sh"
+      - "engine-pin.json"
+      - ".github/workflows/android-native-apk.yml"
   push:
     branches: [main]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "gradlew"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "scripts/build-native.sh"
+      - "engine-pin.json"
+      - ".github/workflows/android-native-apk.yml"
 
 permissions:
   contents: read
@@ -14,7 +34,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Keep the engine checkout synchronized with engine-pin.json; build-native.sh verifies the exact SHA.
       - name: Read pinned TensorFold engine commit
         id: engine-pin
         run: |
@@ -51,9 +70,34 @@ jobs:
           sh scripts/build-native.sh
       - name: Assemble GitHub debug APK
         run: ./gradlew :app:assembleGithubDebug --no-daemon
-      - name: Upload debug APK
+      - name: Generate APK checksum and build manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="app/build/outputs/apk/github/debug"
+          mapfile -t apks < <(find "$out" -maxdepth 1 -type f -name '*.apk' -print | sort)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          sha256sum "$apk" > "$apk.sha256"
+          engine_commit="$(python3 -c 'import json; print(json.load(open("engine-pin.json", encoding="utf-8"))["commit"])')"
+          {
+            echo "android_repository=robertosantosx2/tensorfold-android"
+            echo "android_commit=$GITHUB_SHA"
+            echo "engine_repository=robertosantosx2/TensorFold"
+            echo "engine_commit=$engine_commit"
+            echo "apk_file=$(basename "$apk")"
+            echo "apk_sha256=$(sha256sum "$apk" | awk '{print $1}')"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
+          } > "$out/BUILD-MANIFEST.txt"
+          cat "$apk.sha256"
+          cat "$out/BUILD-MANIFEST.txt"
+      - name: Upload installable debug APK and provenance
         uses: actions/upload-artifact@v4
         with:
           name: tensorfold-raphael-github-debug
-          path: app/build/outputs/apk/github/debug/*.apk
+          path: |
+            app/build/outputs/apk/github/debug/*.apk
+            app/build/outputs/apk/github/debug/*.apk.sha256
+            app/build/outputs/apk/github/debug/BUILD-MANIFEST.txt
           if-no-files-found: error
