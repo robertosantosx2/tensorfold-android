@@ -38,29 +38,26 @@ final class DeviceSupport {
     static final int ADRENO_TOO_OLD = 700;
     /** totalMem of an 8 GB phone reads about 7.2 to 7.6 GiB; below this it is a 6 GB phone or smaller. */
     static final long MIN_RAM_BYTES = 6_500L * 1024 * 1024;
-    /** Vulkan 1.1 (VK_API_VERSION_1_1), which the engine's shaders need. */
-    static final int VULKAN_1_1 = 0x00401000;
+    /** Vulkan 1.2 (VK_API_VERSION_1_2), which the engine's shaders need. */
+    static final int VULKAN_1_2 = 0x00402000;
 
     private static final Pattern ADRENO = Pattern.compile("Adreno[^0-9]*([0-9]{3})");
 
     static Verdict check(Context c) {
-        return ModelSpec.current(c).isQwen4() ? judge(GpuInfo.describe(), totalRam(c), hasVulkan11(c))
-                : judgeSmall(GpuInfo.describe(), totalRam(c), hasVulkan11(c));
+        return ModelSpec.current(c).isQwen4() ? judge(GpuInfo.describe(), totalRam(c), hasVulkan12(c))
+                : judgeSmall(GpuInfo.describe(), totalRam(c), hasVulkan12(c));
     }
 
-    /** MiniCPM5-2B and LFM3-1.7B: run only on a Fold8 and an S26 Ultra so far (Adreno 840, 12 GB; 16 Dec 2026). */
-    static Verdict judgeSmall(String gpu, long ramBytes, boolean vulkan11) {
-        if (!vulkan11) return new Verdict(Level.TOO_OLD, "This phone doesn't report Vulkan 1.1, which the model's GPU code needs.");
-        Matcher m = ADRENO.matcher(gpu == null ? "" : gpu);
-        if (m.find() && Integer.parseInt(m.group(1)) >= 840 && ramBytes >= 10_000L * 1024 * 1024) return new Verdict(Level.LIKELY, "");
-        return new Verdict(Level.UNTESTED, "This small model has only been tested on phones with an Adreno 840 GPU and "
-                + "12 GB of RAM so far. It may well run here too.");
+    /** Small dense models: preserve the tested baseline and never imply that an older device is probably compatible. */
+    static Verdict judgeSmall(String gpu, long ramBytes, boolean vulkan12) {
+        ModelDeviceAdmission.Verdict v = ModelDeviceAdmission.judgeSmall(gpu, ramBytes, vulkan12);
+        return new Verdict(Level.valueOf(v.level.name()), v.reason);
     }
 
     /** The rules alone, kept apart from the phone so they can be read and tested on their own. */
-    static Verdict judge(String gpu, long ramBytes, boolean vulkan11) {
+    static Verdict judge(String gpu, long ramBytes, boolean vulkan12) {
         String g = gpu == null ? "" : gpu;
-        if (!vulkan11) return new Verdict(Level.TOO_OLD, "This phone doesn't report Vulkan 1.1, which the model's GPU code needs.");
+        if (!vulkan12) return new Verdict(Level.TOO_OLD, "This phone doesn't report Vulkan 1.2, which the model's GPU code needs.");
         if (ramBytes > 0 && ramBytes < MIN_RAM_BYTES) {
             return new Verdict(Level.TOO_OLD, String.format(java.util.Locale.US,
                     "This phone has about %.0f GB of RAM; the model needs 8 GB or more.", ramBytes / 1073741824.0));
@@ -94,7 +91,7 @@ final class DeviceSupport {
         }
     }
 
-    static boolean hasVulkan11(Context c) {
-        return c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, VULKAN_1_1);
+    static boolean hasVulkan12(Context c) {
+        return c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, VULKAN_1_2);
     }
 }
