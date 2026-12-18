@@ -58,6 +58,18 @@ The app currently bundles `app/src/main/assets/lfm3-1.7b.manifest.json`, which p
 
 The llama.cpp route must use a separate manifest, folder and model ID (or an explicit format discriminator) for the official `LiquidAI/LFM3-1.7B-GGUF` artifact. Keep both download contracts distinct until the CPU backend is integrated and the existing Vulkan behavior is regression-tested. Never pass a GGUF path to the TensorFold safetensors loader.
 
+## First immutable artifact candidate
+
+The official Q4_K_M file is now identified at an immutable revision:
+- Repository: `LiquidAI/LFM3-1.7B-GGUF`
+- Revision: `fa4368c4338a022b713374116ea8945ae416ee93`
+- File: `LFM3-1.7B-Q4_K_M.gguf`
+- Published size: 1.1 GB
+- SHA-256: `3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4`
+- Immutable file URL: `https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/fa4368c4338a022b713374116ea8945ae416ee93/LFM3-1.7B-Q4_K_M.gguf`
+
+This is metadata from the official Hugging Face file page, not a local re-download and hash calculation. The implementation PR must re-verify the fetched bytes against this digest before writing the manifest. The QAD Q4_0 file remains a comparison candidate and is not the first integration target.
+
 ## Immutable artifact requirements before implementation
 
 No mutable Hugging Face `main` revision may be used for a release manifest. Before an implementation PR:
