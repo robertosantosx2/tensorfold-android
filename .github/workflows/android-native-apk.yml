@@ -1,0 +1,54 @@
+name: Android native engine and APK build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ThinkOffApp/TensorFold
+          ref: a9e3f7a7b8357f000118165fce48bf8b7e7d6bed
+          path: engine
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK 36 and NDK 27.2
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+      - name: Install shader compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslc
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+      - name: Build pinned Vulkan engine and JNI libraries
+        run: |
+          export TENSORFOLD_ENGINE_DIR="$GITHUB_WORKSPACE/engine"
+          export ANDROID_NDK_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/ndk/27.2.12479018"
+          export NDK_HOST_TAG=linux-x86_64
+          export ZIG=zig
+          sh scripts/build-native.sh
+      - name: Assemble GitHub debug APK
+        run: ./gradlew :app:assembleGithubDebug --no-daemon
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorfold-raphael-github-debug
+          path: app/build/outputs/apk/github/debug/*.apk
+          if-no-files-found: error
