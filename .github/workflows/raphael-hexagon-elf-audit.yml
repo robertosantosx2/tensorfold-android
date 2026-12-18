@@ -1,0 +1,13 @@
+name: Raphael Hexagon ELF audit script syntax
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  shellcheck-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script syntax
+        run: sh -n scripts/raphael-hexagon-elf-audit.sh
