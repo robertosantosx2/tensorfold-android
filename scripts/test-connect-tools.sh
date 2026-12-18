@@ -5,7 +5,8 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT HUP INT TERM
 JSON_VERSION=20240303
 JSON_JAR="$OUT/json-$JSON_VERSION.jar"
-curl -fsSL "https://repo.maven.apache.org/maven2/org/json/json/$JSON_VERSION/json-$JSON_VERSION.jar" -o "$JSON_JAR"
+curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 \
+  "https://repo.maven.apache.org/maven2/org/json/json/$JSON_VERSION/json-$JSON_VERSION.jar" -o "$JSON_JAR"
 javac -cp "$JSON_JAR" -d "$OUT" \
   "$ROOT/app/src/main/java/com/thinkoff/tensorfold/ChatContext.java" \
   "$ROOT/app/src/main/java/com/thinkoff/tensorfold/ConnectHttp.java" \
