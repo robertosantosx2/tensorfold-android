@@ -52,6 +52,12 @@ Do not reuse the app's generic ChatML parser as a substitute for the model's act
 - The upstream TensorFold pin `b92329e6f02f66e12c71bcb8ae7a5312737b8679` also contains an LFM3 dense Vulkan path, but Raphael fails the mandatory Vulkan 1.2 / 16-bit storage-buffer requirements. This is not a CPU fallback.
 - The alternative [ExecuTorch export](https://huggingface.co/experimentalmachines/LFM3-1.7B-ExecuTorch) is third-party and documents custom ExecuPack tracing and XNNPACK files. Keep it as a comparison candidate, not the first shipping dependency.
 
+## Current app manifest versus proposed CPU artifact
+
+The app currently bundles `app/src/main/assets/lfm3-1.7b.manifest.json`, which pins the BF16 safetensors repository `LiquidAI/LFM3-1.7B` at revision `f382538cba9c99c6706a608e91c567c7b530b751`. Its `model.safetensors` is 3,457,635,448 bytes; the manifest also includes the tokenizer, config, chat template and license. That is the existing TensorFold Vulkan model input, not a GGUF file.
+
+The llama.cpp route must use a separate manifest, folder and model ID (or an explicit format discriminator) for the official `LiquidAI/LFM3-1.7B-GGUF` artifact. Keep both download contracts distinct until the CPU backend is integrated and the existing Vulkan behavior is regression-tested. Never pass a GGUF path to the TensorFold safetensors loader.
+
 ## Immutable artifact requirements before implementation
 
 No mutable Hugging Face `main` revision may be used for a release manifest. Before an implementation PR:
