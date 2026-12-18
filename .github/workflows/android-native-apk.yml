@@ -38,12 +38,12 @@ jobs:
         with:
           version: 0.17.0
       - name: Build pinned Vulkan engine and JNI libraries
-        env:
-          TENSORFOLD_ENGINE_DIR: ${{ github.workspace }}/engine
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
-          NDK_HOST_TAG: linux-x86_64
-          ZIG: zig
-        run: sh scripts/build-native.sh
+        run: |
+          export TENSORFOLD_ENGINE_DIR="$GITHUB_WORKSPACE/engine"
+          export ANDROID_NDK_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/ndk/27.2.12479018"
+          export NDK_HOST_TAG=linux-x86_64
+          export ZIG=zig
+          sh scripts/build-native.sh
       - name: Assemble GitHub debug APK
         run: ./gradlew :app:assembleGithubDebug --no-daemon
       - name: Upload debug APK
