@@ -1,0 +1,39 @@
+name: Raphael llama.cpp Android ARM64 CPU cross-build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  llama-cpp-android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 8642541b255bfb5dc39cd351a178be09013a55d6
+          path: llama.cpp
+      - name: Install Android SDK and NDK 27.2
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "ndk;27.2.12479018"
+      - name: Cross-compile llama.cpp CPU library for Android 10+
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_NDK_HOME="$SDK_ROOT/ndk/27.2.12479018"
+          export LLAMA_CPP_DIR="$GITHUB_WORKSPACE/llama.cpp"
+          sh scripts/build-llama-cpp-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llama-cpp-android-arm64-cpu
+          path: .native/llama-cpp-artifact/
+          if-no-files-found: error
