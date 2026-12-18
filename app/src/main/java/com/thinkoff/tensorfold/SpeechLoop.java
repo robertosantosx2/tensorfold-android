@@ -39,7 +39,7 @@ final class SpeechLoop {
     private TextToSpeech tts;
     private Voice normalVoice;
     private boolean active, foreground, generating, ready, initializing, destroyed;
-    private boolean onDeviceRecognition;
+    private RecognitionModePolicy.Mode recognitionMode = RecognitionModePolicy.Mode.NONE;
     private boolean permissionPending;
     private int silenceMillis = 1500;
     private SpeechText.Stream stream = new SpeechText.Stream();
@@ -51,12 +51,14 @@ final class SpeechLoop {
     void foreground() { foreground = true; if (active && ready && !permissionPending) listenLater(); }
     void toggle() {
         if (active) { stop(); return; }
-        if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
+        recognitionMode = RecognitionModePolicy.select(
+                Build.VERSION.SDK_INT,
+                SpeechRecognizer.isRecognitionAvailable(activity),
+                Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(activity));
+        if (recognitionMode == RecognitionModePolicy.Mode.NONE) {
             host.voiceStatus("No speech recognition service is available. Text chat still works.");
             return;
         }
-        onDeviceRecognition = Build.VERSION.SDK_INT >= 31
-                && SpeechRecognizer.isOnDeviceRecognitionAvailable(activity);
         active = true;
         silenceRetries = 0;
         host.voiceActive(true);
@@ -77,7 +79,7 @@ final class SpeechLoop {
         if (ready) { listenLater(); return; }
         if (initializing) return;
         initializing = true;
-        host.voiceStatus(onDeviceRecognition ? "Preparing on-device voice…" :
+        host.voiceStatus(recognitionMode == RecognitionModePolicy.Mode.ON_DEVICE ? "Preparing on-device voice…" :
                 "Preparing speech service… offline recognition is not guaranteed.");
         if (tts != null) tts.shutdown();
         tts = new TextToSpeech(activity, status -> main.post(() -> {
@@ -146,7 +148,7 @@ final class SpeechLoop {
         disposeRecognizer();
         final int epoch = recognitionEpoch;
         try {
-            recognizer = onDeviceRecognition
+            recognizer = recognitionMode == RecognitionModePolicy.Mode.ON_DEVICE
                     ? SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
                     : SpeechRecognizer.createSpeechRecognizer(activity);
             recognizer.setRecognitionListener(new RecognitionListener() {
@@ -155,7 +157,7 @@ final class SpeechLoop {
                 public void onBeginningOfSpeech() { }
                 public void onRmsChanged(float rms) { }
                 public void onBufferReceived(byte[] bytes) { }
-                public void onEndOfSpeech() { if (valid()) { host.stageState("idle"); host.voiceStatus(onDeviceRecognition ? "Recognizing on device…" :
+                public void onEndOfSpeech() { if (valid()) { host.stageState("idle"); host.voiceStatus(recognitionMode == RecognitionModePolicy.Mode.ON_DEVICE ? "Recognizing on device…" :
                         "Recognizing with the system speech service…"); } }
                 public void onPartialResults(Bundle b) {
                     if (!valid()) return;
