@@ -86,7 +86,6 @@ final class SpeechLoop {
             }
             if (status != TextToSpeech.SUCCESS) { fail("Speech output is unavailable."); return; }
             // Never silently fall back to a voice that requires a network connection.
-            String lang = Locale.getDefault().getLanguage();
             Locale requested = Locale.getDefault();
             Voice chosen = null;
             Voice def = tts.getDefaultVoice();
