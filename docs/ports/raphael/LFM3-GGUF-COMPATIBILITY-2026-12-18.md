@@ -1,6 +1,6 @@
 # LFM3-1.7B GGUF compatibility contract for Raphael (2026-12-18)
 
-**Status: upstream model/runtime compatibility is promising; Raphael execution remains untested.** This document freezes the model facts and acceptance contract required before enabling a CPU backend.
+**Status: upstream llama.cpp/model compatibility is promising; Raphael execution remains untested.** This document describes an auxiliary LFM3 GGUF + llama.cpp experiment, not a TensorFold model format or TensorFold CPU backend.
 
 Target device: Xiaomi Mi 9T Pro (`raphael`), Snapdragon 855 / SM8150, ARM64, Android 10 / API 29. No device changes are part of this research.
 
@@ -13,7 +13,7 @@ The official [LiquidAI/LFM3-1.7B model card](https://huggingface.co/LiquidAI/LFM
 - LFM Open License v1.0.
 - A hybrid architecture, not a conventional dense decoder-only transformer.
 
-The model card lists GGUF for llama.cpp/Ollama/LM Studio and ONNX Runtime as additional formats. The official [LiquidAI/LFM3-1.7B-GGUF repository](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF) labels the architecture `lfm3` and explicitly documents llama.cpp support at build b11960 / v0.8.0 or newer.
+The model card lists GGUF for llama.cpp/Ollama/LM Studio and ONNX Runtime as additional formats. This GGUF path is separate from the current TensorFold BF16 safetensors/Vulkan path. The official [LiquidAI/LFM3-1.7B-GGUF repository](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF) labels the architecture `lfm3` and explicitly documents llama.cpp support at build b11960 / v0.8.0 or newer.
 
 ## Official GGUF variants
 
@@ -56,7 +56,7 @@ Do not reuse the app's generic ChatML parser as a substitute for the model's act
 
 The app currently bundles `app/src/main/assets/lfm3-1.7b.manifest.json`, which pins the BF16 safetensors repository `LiquidAI/LFM3-1.7B` at revision `f382538cba9c99c6706a608e91c567c7b530b751`. Its `model.safetensors` is 3,457,635,448 bytes; the manifest also includes the tokenizer, config, chat template and license. That is the existing TensorFold Vulkan model input, not a GGUF file.
 
-The llama.cpp route must use a separate manifest, folder and model ID (or an explicit format discriminator) for the official `LiquidAI/LFM3-1.7B-GGUF` artifact. Keep both download contracts distinct until the CPU backend is integrated and the existing Vulkan behavior is regression-tested. Never pass a GGUF path to the TensorFold safetensors loader.
+If a separately approved llama.cpp route is added, it must use a separate manifest, folder and model ID (or an explicit format discriminator) for the official `LiquidAI/LFM3-1.7B-GGUF` artifact. Keep both download contracts distinct until the CPU backend is integrated and the existing Vulkan behavior is regression-tested. Never pass a GGUF path to the TensorFold safetensors loader.
 
 ## First immutable artifact candidate
 
@@ -101,4 +101,4 @@ Use Q4_K_M as the first integration candidate because it is an official quantiza
 
 ## Non-claims
 
-No inference has been demonstrated on Raphael. No CPU backend is merged into the app. No model file has been downloaded to the phone. Published file size is not peak RAM. Spanish language support in the model card is not a quality benchmark. A passing host or CI test is not a device PASS.
+No inference has been demonstrated on Raphael. No TensorFold CPU backend is merged into the app. The auxiliary llama.cpp workflow is not part of TensorFold inference. No model file has been downloaded to the phone. Published file size is not peak RAM. Spanish language support in the model card is not a quality benchmark. A passing host or CI test is not a device PASS.
