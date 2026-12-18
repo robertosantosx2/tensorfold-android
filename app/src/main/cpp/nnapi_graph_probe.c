@@ -27,6 +27,8 @@ typedef int32_t (*compute_fn)(ANeuralNetworksExecution *);
 #define NN_TENSOR_FLOAT32 ANEURALNETWORKS_TENSOR_FLOAT32
 #define NN_INT32 ANEURALNETWORKS_INT32
 #define NN_ADD ANEURALNETWORKS_ADD
+#define NN_BATCH_MATMUL ANEURALNETWORKS_BATCH_MATMUL
+#define NN_BOOL ANEURALNETWORKS_BOOL
 #define LOAD(name, type) type name = (type)dlsym(lib, "ANeuralNetworks" #name)
 
 static const char *nnapi_error_name(int32_t rc) {
@@ -92,6 +94,51 @@ static int32_t make_graph(ANeuralNetworksModel **model_out,
     if (rc) return rc;
 
     snprintf(failed_stage, failed_stage_cap, "Model_finish");
+    return finish(*model_out);
+}
+
+
+static int32_t make_matmul_graph(ANeuralNetworksModel **model_out,
+                                 model_create_fn create, add_operand_fn add_operand,
+                                 set_value_fn set_value, add_operation_fn add_operation,
+                                 identify_io_fn identify, finish_model_fn finish,
+                                 char *failed_stage, size_t failed_stage_cap) {
+    int32_t rc;
+    const uint32_t a_dims[2] = {2, 3};
+    const uint32_t b_dims[2] = {3, 2};
+    const uint32_t out_dims[2] = {2, 2};
+    const ANeuralNetworksOperandType a_type = {NN_TENSOR_FLOAT32, 2, a_dims, 0.0f, 0};
+    const ANeuralNetworksOperandType b_type = {NN_TENSOR_FLOAT32, 2, b_dims, 0.0f, 0};
+    const ANeuralNetworksOperandType out_type = {NN_TENSOR_FLOAT32, 2, out_dims, 0.0f, 0};
+    const ANeuralNetworksOperandType bool_scalar = {NN_BOOL, 0, NULL, 0.0f, 0};
+    snprintf(failed_stage, failed_stage_cap, "MatMul_Model_create");
+    rc = create(model_out);
+    if (rc) return rc;
+    const ANeuralNetworksOperandType *types[5] = {
+        &a_type, &b_type, &bool_scalar, &bool_scalar, &out_type
+    };
+    for (uint32_t i = 0; i < 5; ++i) {
+        snprintf(failed_stage, failed_stage_cap, "MatMul_Model_addOperand[%u]", i);
+        rc = add_operand(*model_out, types[i]);
+        if (rc) return rc;
+    }
+    const bool adj_x = false, adj_y = false;
+    snprintf(failed_stage, failed_stage_cap, "MatMul_setOperandValue[adj_x]");
+    rc = set_value(*model_out, 2, &adj_x, sizeof(adj_x));
+    if (rc) return rc;
+    snprintf(failed_stage, failed_stage_cap, "MatMul_setOperandValue[adj_y]");
+    rc = set_value(*model_out, 3, &adj_y, sizeof(adj_y));
+    if (rc) return rc;
+    const uint32_t op_inputs[4] = {0, 1, 2, 3};
+    const uint32_t graph_inputs[2] = {0, 1};
+    const uint32_t outputs[1] = {4};
+    snprintf(failed_stage, failed_stage_cap, "Model_addOperation(BATCH_MATMUL)");
+    rc = add_operation(*model_out, NN_BATCH_MATMUL, 4, op_inputs, 1, outputs);
+    if (rc) return rc;
+    snprintf(failed_stage, failed_stage_cap, "MatMul_Model_identifyInputsAndOutputs");
+    rc = identify(*model_out, 2, graph_inputs, 1, outputs);
+    if (rc) return rc;
+    snprintf(failed_stage, failed_stage_cap, "MatMul_Model_finish");
     return finish(*model_out);
 }
 
@@ -219,6 +266,77 @@ Java_com_thinkoff_tensorfold_NnapiProbe_probeGraphNative(JNIEnv *env, jclass cls
         }
         if (exec) Execution_free(exec);
         Compilation_free(comp);
+    }
+
+    ANeuralNetworksModel *matmul_model = NULL;
+    char matmul_stage[96] = "unknown";
+    rc = make_matmul_graph(&matmul_model, Model_create, Model_addOperand,
+                           Model_setOperandValue, Model_addOperation,
+                           Model_identifyInputsAndOutputs, Model_finish,
+                           matmul_stage, sizeof(matmul_stage));
+    if (rc) {
+        snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                 "BATCH_MATMUL_MODEL_BUILD_ERROR: stage=%s code=%d (%s)\\n",
+                 matmul_stage, rc, nnapi_error_name(rc));
+        if (matmul_model) Model_free(matmul_model);
+    } else {
+        const float mat_a[6] = {1, 2, 3, 4, 5, 6};
+        const float mat_b[6] = {7, 8, 9, 10, 11, 12};
+        const float mat_expected[4] = {58, 64, 139, 154};
+        for (uint32_t i = 0; i < count && i < 16; ++i) {
+            ANeuralNetworksDevice *device = NULL;
+            rc = get_device(i, &device);
+            if (rc || !device) {
+                snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                         "BATCH_MATMUL device[%u]: DEVICE_QUERY_ERROR %d (%s)\\n",
+                         i, rc, nnapi_error_name(rc));
+                continue;
+            }
+            const ANeuralNetworksDevice *devices[1] = {device};
+            bool mat_supported[1] = {false};
+            rc = Model_getSupportedOperationsForDevices(matmul_model, devices, 1, mat_supported);
+            if (rc || !mat_supported[0]) {
+                snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                         "BATCH_MATMUL device[%u]: %s\\n", i,
+                         rc ? "SUPPORT_QUERY_ERROR" : "UNSUPPORTED");
+                continue;
+            }
+            ANeuralNetworksCompilation *mat_comp = NULL;
+            rc = Compilation_createForDevices(matmul_model, devices, 1, &mat_comp);
+            if (!rc && mat_comp) rc = Compilation_finish(mat_comp);
+            if (rc || !mat_comp) {
+                snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                         "BATCH_MATMUL device[%u]: COMPILE_ERROR %d (%s)\\n",
+                         i, rc, nnapi_error_name(rc));
+                if (mat_comp) Compilation_free(mat_comp);
+                continue;
+            }
+            ANeuralNetworksExecution *mat_exec = NULL;
+            rc = Execution_create(mat_comp, &mat_exec);
+            float mat_actual[4] = {0, 0, 0, 0};
+            if (!rc) rc = Execution_setInput(mat_exec, 0, NULL, mat_a, sizeof(mat_a));
+            if (!rc) rc = Execution_setInput(mat_exec, 1, NULL, mat_b, sizeof(mat_b));
+            if (!rc) rc = Execution_setOutput(mat_exec, 0, NULL, mat_actual, sizeof(mat_actual));
+            if (!rc) rc = Execution_compute(mat_exec);
+            if (rc) {
+                snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                         "BATCH_MATMUL device[%u]: EXECUTION_ERROR %d (%s)\\n",
+                         i, rc, nnapi_error_name(rc));
+            } else {
+                float max_error = 0.0f;
+                for (int j = 0; j < 4; ++j) {
+                    if (!isfinite(mat_actual[j])) { max_error = INFINITY; break; }
+                    const float error = fabsf(mat_actual[j] - mat_expected[j]);
+                    if (error > max_error) max_error = error;
+                }
+                snprintf(out + strlen(out), sizeof(out)-strlen(out),
+                         "BATCH_MATMUL device[%u]: %s; shape=2x3*3x2; max_abs_error=%.8g\\n",
+                         i, max_error <= 1e-5f ? "EXECUTION_PASS" : "PARITY_FAIL", max_error);
+            }
+            if (mat_exec) Execution_free(mat_exec);
+            Compilation_free(mat_comp);
+        }
+        Model_free(matmul_model);
     }
     Model_free(model);
     dlclose(lib);
