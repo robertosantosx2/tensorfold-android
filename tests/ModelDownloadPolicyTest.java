@@ -24,6 +24,11 @@ public final class ModelDownloadPolicyTest {
         check(!ModelDownloadPolicy.validContentRange("bytes x-y/z", 1024, 4096), "malformed range");
         check(!ModelDownloadPolicy.validContentRange("bytes 1024-2047/*", 1024, 4096), "unknown total");
         check(!ModelDownloadPolicy.validContentRange("bytes 1024-2047/4096", 0, 4096), "zero offset");
+        check(!ModelDownloadPolicy.validContentRange("bytes 2048-1024/4096", 2048, 4096), "end before start");
+        check(!ModelDownloadPolicy.validContentRange("bytes 1024-2047/4096 trailing", 1024, 4096), "trailing junk");
+        check(!ModelDownloadPolicy.validContentRange("bytes 999999999999999999999-999999999999999999999/4096", 1024, 4096),
+                "numeric overflow");
+        check(!ModelDownloadPolicy.validContentRange("bytes 1024-2047/4096", 1024, 1024), "expected size not greater than offset");
 
         check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/a", "https://cdn-lfs.huggingface.co/b")
                 .getHost().equals("cdn-lfs.huggingface.co"), "HTTPS CDN redirect");
@@ -34,7 +39,9 @@ public final class ModelDownloadPolicyTest {
                 .getProtocol().equals("https"), "protocol-relative redirect inherits HTTPS");
         rejected("https://huggingface.co/a", "file:///etc/passwd");
         rejected("https://huggingface.co/a", "https://user:pass@cdn.example/b");
+        rejected("https://huggingface.co/a", "");
+        rejected("https://huggingface.co/a", "https:///missing-host");
         rejected("http://huggingface.co/a", "https://cdn.example/b");
-        System.out.println("ModelDownloadPolicyTest: 16 checks passed");
+        System.out.println("ModelDownloadPolicyTest: 22 checks passed");
     }
 }
