@@ -22,7 +22,7 @@ That workflow:
 - does not determine whether the TensorFold APK builds;
 - must never be treated as evidence that TensorFold itself compiles, runs, or supports a model.
 
-Some TensorFold-side Hexagon kernel work has source lineage/adaptations from llama.cpp's ggml-hexagon kernels. That is kernel provenance, not a dependency on the llama.cpp runtime or its Android CPU library. Keep attribution and applicable license notices with the adapted code.
+TensorFold also contains a separate Hexagon kernel/diagnostic path. Its implementation and provenance must be assessed from its own source history and license notices; do not infer a runtime dependency on llama.cpp merely because both projects target Qualcomm Hexagon or use FastRPC. Any explicitly copied or adapted code must retain its own attribution and applicable license notices.
 
 ## Required reporting language
 
