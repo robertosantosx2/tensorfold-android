@@ -223,7 +223,7 @@ public final class ChatActivity extends Activity implements FaceStage {
     private void copyDiagnostics() {
         android.content.ClipboardManager clip = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         clip.setPrimaryClip(android.content.ClipData.newPlainText("LocalFrontier diagnostics",
-                diagnostics() + "\\n" + VulkanProbe.describe()));
+                diagnostics() + "\n" + VulkanProbe.describe()));
         Toast.makeText(this, "Diagnostics copied. Paste them into your message to us.", Toast.LENGTH_LONG).show();
     }
 
