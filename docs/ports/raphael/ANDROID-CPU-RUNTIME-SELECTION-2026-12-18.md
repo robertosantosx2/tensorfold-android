@@ -30,7 +30,7 @@ The app pins TensorFold `android-0.6` at `b92329e6f02f66e12c71bcb8ae7a5312737b86
 
 ## Existing app LFM3 asset is not the GGUF candidate
 
-The current app asset `lfm3-1.7b.manifest.json` pins `LiquidAI/LFM3-1.7B` revision `f382538cba9c99c6706a608e91c567c7b530b751` and downloads the BF16 `model.safetensors` (3,457,635,448 bytes), tokenizer/config/template and license. The pinned TensorFold Vulkan path quantizes that source during load. The official GGUF candidate is a different repository and artifact (`LiquidAI/LFM3-1.7B-GGUF`, Q4_K_M or QAD Q4_0). Any optional llama.cpp integration must add a separate immutable GGUF manifest/model folder and route it only to llama.cpp; do not silently replace the existing BF16 manifest or feed a GGUF file to the Vulkan loader.
+The current app asset `lfm3-1.7b.manifest.json` pins `LiquidAI/LFM3-1.7B` revision `f382538cba9c99c6706a608e91c567c7b530b751` and downloads the BF16 `model.safetensors` (3,457,635,448 bytes), tokenizer/config/template and license. This is currently only a downloadable manifest: the pinned TensorFold config parser rejects `model_type: lfm3`, so the Vulkan loader cannot be claimed to load or quantize this checkpoint. The official GGUF candidate is a different repository and artifact (`LiquidAI/LFM3-1.7B-GGUF`, Q4_K_M or QAD Q4_0). Any optional llama.cpp integration must add a separate immutable GGUF manifest/model folder and route it only to llama.cpp; do not silently replace the existing BF16 manifest or feed a GGUF file to the Vulkan loader.
 
 ## Optional secondary-runtime shape (only with explicit scope approval)
 
