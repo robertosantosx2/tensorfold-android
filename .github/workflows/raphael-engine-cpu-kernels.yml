@@ -1,6 +1,11 @@
 name: Raphael TensorFold CPU reference kernels
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "engine-pin.json"
+      - ".github/workflows/raphael-engine-cpu-kernels.yml"
   pull_request:
     branches: [main]
     paths:
