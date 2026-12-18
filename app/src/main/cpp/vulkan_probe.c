@@ -64,12 +64,18 @@ Java_com_thinkoff_tensorfold_VulkanProbe_probeNative(JNIEnv *env, jclass cls) {
         APPEND("  API: %u.%u.%u; driverVersion: %u; vendorId: 0x%04x; deviceId: 0x%04x\n",
                VK_VERSION_MAJOR(props.apiVersion), VK_VERSION_MINOR(props.apiVersion),
                VK_VERSION_PATCH(props.apiVersion), props.driverVersion, props.vendorID, props.deviceID);
-        APPEND("  maxStorageBufferRange: %u\n", props.limits.maxStorageBufferRange);
+        APPEND("  maxStorageBufferRange: %llu\n", (unsigned long long) props.limits.maxStorageBufferRange);
         APPEND("  maxPerStageDescriptorStorageBuffers: %u\n", props.limits.maxPerStageDescriptorStorageBuffers);
         APPEND("  maxDescriptorSetStorageBuffers: %u\n", props.limits.maxDescriptorSetStorageBuffers);
         APPEND("  maxMemoryAllocationCount: %u\n", props.limits.maxMemoryAllocationCount);
+        APPEND("  maxPushConstantsSize: %u\n", props.limits.maxPushConstantsSize);
         APPEND("  minStorageBufferOffsetAlignment: %llu\n",
                (unsigned long long) props.limits.minStorageBufferOffsetAlignment);
+
+        VkPhysicalDeviceFeatures core_features;
+        vkGetPhysicalDeviceFeatures(devices[i], &core_features);
+        APPEND("  shaderStorageBufferArrayDynamicIndexing: %s\n",
+               core_features.shaderStorageBufferArrayDynamicIndexing ? "true" : "false");
 
         VkPhysicalDevice16BitStorageFeatures storage16 = {0};
         storage16.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES;
@@ -78,8 +84,6 @@ Java_com_thinkoff_tensorfold_VulkanProbe_probeNative(JNIEnv *env, jclass cls) {
             features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
             features.pNext = &storage16;
             get_features2(devices[i], &features);
-            APPEND("  shaderStorageBufferArrayDynamicIndexing: %s\n",
-                   features.features.shaderStorageBufferArrayDynamicIndexing ? "true" : "false");
             APPEND("  storageBuffer16BitAccess: %s\n", storage16.storageBuffer16BitAccess ? "true" : "false");
         } else {
             APPEND("  storageBuffer16BitAccess: not queryable (device API < 1.1 or properties2 unavailable)\n");
