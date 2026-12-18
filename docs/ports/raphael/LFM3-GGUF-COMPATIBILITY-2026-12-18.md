@@ -1,0 +1,86 @@
+# LFM3-1.7B GGUF compatibility contract for Raphael (2026-12-18)
+
+**Status: upstream model/runtime compatibility is promising; Raphael execution remains untested.** This document freezes the model facts and acceptance contract required before enabling a CPU backend.
+
+Target device: Xiaomi Mi 9T Pro (`raphael`), Snapdragon 855 / SM8150, ARM64, Android 10 / API 29. No device changes are part of this research.
+
+## Model identity and architecture
+
+The official [LiquidAI/LFM3-1.7B model card](https://huggingface.co/LiquidAI/LFM3-1.7B) describes a 1.73B-parameter text-only model with:
+- 24 layers: 13 gated short-convolution layers, 5 sliding-window attention layers and 6 global-attention layers.
+- 128,000-token vocabulary and 256K-token advertised context.
+- Spanish among the supported languages.
+- LFM Open License v1.0.
+- A hybrid architecture, not a conventional dense decoder-only transformer.
+
+The model card lists GGUF for llama.cpp/Ollama/LM Studio and ONNX Runtime as additional formats. The official [LiquidAI/LFM3-1.7B-GGUF repository](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF) labels the architecture `lfm3` and explicitly documents llama.cpp support at build b11960 / v0.8.0 or newer.
+
+## Official GGUF variants
+
+The official GGUF model page lists the following sizes:
+
+| Quantization | Published size | Raphael status |
+|---|---:|---|
+| Q4_0 QAD | 1.05 GB | Candidate; QAD is quantization-aware distilled |
+| Q4_K_M | 1.10 GB | Primary candidate for first runtime integration |
+| Q5_K_M | 1.26 GB | Later comparison only |
+| Q6_K | 1.43 GB | Not first target |
+| Q8_0 | 1.85 GB | Not first target |
+| BF16 / F16 | 3.47 GB | Not first target |
+
+These are published model file sizes, not peak runtime memory. They exclude KV/cache state, activations, compute scratch, allocator overhead, JNI/app memory and Android system pressure. The previous Vulkan buffer estimates do not establish CPU memory fit.
+
+The model page includes a QAD Q4_0 file, `LFM3-1.7B-QAD-Q4_0.gguf`, and states it was trained to recover accuracy lost to Q4_0 quantization. It should be compared with Q4_K_M, not assumed superior.
+
+## Tokenizer and prompt contract
+
+LFM3 uses a ChatML-style template. The official model card and the llama.cpp implementation must be treated as the source of truth for:
+- tokenizer vocabulary and merges;
+- BOS/EOS and all control/special token IDs;
+- exact message delimiters and role handling;
+- tool-call and tool-result formatting;
+- assistant continuation and end-of-turn semantics;
+- stop-token behavior and streaming decode.
+
+Do not reuse the app's generic ChatML parser as a substitute for the model's actual tokenizer/template implementation. The current Java parser only transforms one legacy raw ChatML form into a JSON message list for the existing TensorFold Vulkan C ABI; it is not an LFM3 tokenizer.
+
+## Runtime evidence
+
+- [llama.cpp PR #31252](https://github.com/ggml-org/llama.cpp/pull/31252) is merged. It adds LFM3-1.7B and LFM3-VL-2B support and records conformance against the reference Hugging Face implementation for text/chat logprobs, image sizing, tool calls, structured output and image input. It also notes quantization smoke tests on Mac and CUDA. These checks do not prove Snapdragon 855 CPU performance.
+- [llama.cpp Android guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md) documents Android ARM64 app integration.
+- [llama.cpp build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md) documents Android `arm64-v8a` NDK CPU builds, API 28, portable compilation and runtime CPU feature selection.
+- The upstream TensorFold pin `b92329e6f02f66e12c71bcb8ae7a5312737b8679` also contains an LFM3 dense Vulkan path, but Raphael fails the mandatory Vulkan 1.2 / 16-bit storage-buffer requirements. This is not a CPU fallback.
+- The alternative [ExecuTorch export](https://huggingface.co/experimentalmachines/LFM3-1.7B-ExecuTorch) is third-party and documents custom ExecuPack tracing and XNNPACK files. Keep it as a comparison candidate, not the first shipping dependency.
+
+## Immutable artifact requirements before implementation
+
+No mutable Hugging Face `main` revision may be used for a release manifest. Before an implementation PR:
+1. Resolve and record the immutable model repository commit.
+2. Record exact file name, quantization, byte size and SHA-256 for the chosen GGUF.
+3. Record the model card and LFM Open License v1.0 alongside the model manifest.
+4. Record llama.cpp source commit and the merged LFM3 support commit relationship.
+5. Verify the GGUF metadata and tensor inventory with the pinned runtime's model inspection tools.
+6. Keep model downloads HTTPS-only, resumable and hash-verified using the app's existing download policy.
+
+## Acceptance matrix
+
+| Gate | Required evidence | Current status |
+|---|---|---|
+| Official model and license | LiquidAI model card, GGUF repository, license file | Source published; immutable file hash not yet recorded |
+| Architecture | GGUF metadata says `lfm3`; expected 24-layer hybrid layout | Documented by model card; artifact inspection pending |
+| Tokenizer/template | Token IDs and ChatML/tool fixtures match reference | Pending |
+| Runtime | llama.cpp commit includes PR #31252 and loads exact official GGUF | Upstream support merged; pinned Android build pending |
+| Android ABI/API | ARM64 JNI library builds at API 28+ and loads on API 29 | Pending |
+| CPU operator parity | Deterministic reference comparison and regression suite | Pending |
+| Raphael memory | Cold-load and peak PSS/scratch/KV receipt | Not tested |
+| Raphael generation | Prefill/decode, first token, output parity and cancellation receipt | Not tested |
+| Spanish | Spanish prompts and tool calls produce valid output | Not tested |
+| Voice / Connect | Voice ASR/TTS plus Connect calls through running local model | Not tested |
+
+## Recommended initial device envelope
+
+Use Q4_K_M as the first integration candidate because it is an official quantization and is slightly larger than QAD Q4_0; preserve QAD Q4_0 as a controlled quality/size comparison. Start with a 2K context and one active generation. Raise context or concurrency only from measured headroom. Do not infer a 256K context capability from the model's advertised maximum.
+
+## Non-claims
+
+No inference has been demonstrated on Raphael. No CPU backend is merged into the app. No model file has been downloaded to the phone. Published file size is not peak RAM. Spanish language support in the model card is not a quality benchmark. A passing host or CI test is not a device PASS.
