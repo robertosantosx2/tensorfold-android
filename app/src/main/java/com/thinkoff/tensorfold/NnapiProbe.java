@@ -1,6 +1,6 @@
 package com.thinkoff.tensorfold;
 
-/** Explicit NNAPI device inventory; does not compile or execute a model. */
+/** NNAPI device inventory plus a bounded FP32 ADD graph probe; not an LLM workload. */
 final class NnapiProbe {
     private static boolean loaded;
     private static String report;
@@ -13,7 +13,7 @@ final class NnapiProbe {
                 System.loadLibrary("tensorfold_nnapi_probe");
                 loaded = true;
             }
-            report = probeNative();
+            report = probeNative() + "\n" + probeGraphNative();
         } catch (LinkageError | RuntimeException e) {
             report = "NNAPI capability probe unavailable: " + e.getMessage();
         }
@@ -21,4 +21,5 @@ final class NnapiProbe {
     }
 
     private static native String probeNative();
+    private static native String probeGraphNative();
 }
