@@ -41,7 +41,7 @@ sh "$TENSORFOLD_ENGINE_DIR/vulkan_m1/build_android_lib.sh"
   -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_cpu_probe.so -o "$VK_OUT_DIR/libtensorfold_cpu_probe.so"
 
 for name in tensorfold_opencl_probe tensorfold_nnapi_probe tensorfold_cpu_probe; do
-  "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/lib$\{name}.so" "$VK_OUT_DIR/lib$\{name}.so"
+  "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/lib${name}.so" "$VK_OUT_DIR/lib${name}.so"
 done
 rm -f "$JNI/libtensorfold_engine.so"
 echo "native libraries in $JNI"
