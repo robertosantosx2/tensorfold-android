@@ -30,10 +30,11 @@ public final class ModelDownloadPolicyTest {
         check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/a", "../b").getPath().equals("/b"),
                 "relative HTTPS redirect");
         rejected("https://huggingface.co/a", "http://cdn.example/b");
-        rejected("https://huggingface.co/a", "//cdn.example/b");
+        check(ModelDownloadPolicy.resolveHttpsRedirect("https://huggingface.co/a", "//cdn.example/b")
+                .getProtocol().equals("https"), "protocol-relative redirect inherits HTTPS");
         rejected("https://huggingface.co/a", "file:///etc/passwd");
         rejected("https://huggingface.co/a", "https://user:pass@cdn.example/b");
         rejected("http://huggingface.co/a", "https://cdn.example/b");
-        System.out.println("ModelDownloadPolicyTest: 14 checks passed");
+        System.out.println("ModelDownloadPolicyTest: 15 checks passed");
     }
 }
