@@ -36,7 +36,7 @@ typedef int32_t (*exec_output_fn)(ANeuralNetworksExecution *, int32_t, const Ope
 typedef int32_t (*compute_fn)(ANeuralNetworksExecution *);
 
 #define NN_TENSOR_FLOAT32 3
-#define NN_INT32 2
+#define NN_INT32 1
 #define NN_ADD 0
 #define LOAD(name, type) type name = (type)dlsym(lib, "ANeuralNetworks" #name)
 
@@ -48,14 +48,15 @@ static const char *nnapi_error_name(int32_t rc) {
         case 3: return "UNEXPECTED_NULL";
         case 4: return "BAD_DATA";
         case 5: return "OP_FAILED";
-        case 6: return "UNAVAILABLE_DEVICE";
-        case 7: return "OUTPUT_INSUFFICIENT_SIZE";
-        case 8: return "UNINITIALIZED";
-        case 9: return "MISSED_DEADLINE_TRANSIENT";
-        case 10: return "MISSED_DEADLINE_PERSISTENT";
-        case 11: return "RESOURCE_EXHAUSTED_TRANSIENT";
-        case 12: return "RESOURCE_EXHAUSTED_PERSISTENT";
-        case 13: return "DEAD_OBJECT";
+        case 6: return "BAD_STATE";
+        case 7: return "UNMAPPABLE";
+        case 8: return "OUTPUT_INSUFFICIENT_SIZE";
+        case 9: return "UNAVAILABLE_DEVICE";
+        case 10: return "MISSED_DEADLINE_TRANSIENT";
+        case 11: return "MISSED_DEADLINE_PERSISTENT";
+        case 12: return "RESOURCE_EXHAUSTED_TRANSIENT";
+        case 13: return "RESOURCE_EXHAUSTED_PERSISTENT";
+        case 14: return "DEAD_OBJECT";
         default: return "UNKNOWN_ERROR";
     }
 }
