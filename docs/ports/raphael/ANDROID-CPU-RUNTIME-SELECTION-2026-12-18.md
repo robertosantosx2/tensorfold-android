@@ -21,6 +21,7 @@ The app pins TensorFold `android-0.6` at `b92329e6f02f66e12c71bcb8ae7a5312737b86
 - [TensorFold engine pin](../../engine-pin.json)
 - [llama.cpp LFM3 support PR #31252](https://github.com/ggml-org/llama.cpp/pull/31252): merged 2026-10-27; adds LiquidAI LFM3-1.7B and LFM3-VL-2B; text/chat logprobs, image sizing, tool calls and structured output were checked against the reference HF implementation. Its PR states F32/Q8_0/Q4_0 quantization smoke tests on Mac and CUDA; that is not an Android/SM8150 test.
 - Initial reproducible runtime pin: release tag `b11960` / llama.cpp v0.8.0, immutable commit `8642541b255bfb5dc39cd351a178be09013a55d6`. The official GGUF model page explicitly lists b11960 as the minimum supported build.
+- Immutable first model candidate: `LiquidAI/LFM3-1.7B-GGUF` revision `fa4368c4338a022b713374116ea8945ae416ee93`, file `LFM3-1.7B-Q4_K_M.gguf`, published size 1.1 GB, SHA-256 `3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4`. The file-page metadata exposes both the immutable resolve URL and SHA-256; verify again when generating the app manifest.
 - [llama.cpp Android build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md)
 - [llama.cpp build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md): Android `arm64-v8a`, Android platform 28, portable CPU build and runtime feature selection. KleidiAI is optional; do not enable it until the Snapdragon 855 CPU features and exact build are verified.
 - [LiquidAI official LFM3 GGUF repository](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF)
