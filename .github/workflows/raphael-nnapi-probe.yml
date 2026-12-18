@@ -20,5 +20,5 @@ jobs:
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           NDK="$SDK/ndk/27.2.12479018"
           CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
-          "$CC" -Wall -Wextra -Werror -fPIC -shared app/src/main/cpp/nnapi_probe.c \
+          "$CC" -Wall -Wextra -Werror -fPIC -shared app/src/main/cpp/nnapi_probe.c app/src/main/cpp/nnapi_graph_probe.c \
             -ldl -Wl,-z,max-page-size=16384 -o /tmp/libprobe.so
