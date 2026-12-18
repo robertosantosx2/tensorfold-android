@@ -13,6 +13,15 @@ App base: current fork main, initially inherited from upstream app 0.6. Engine p
 - Avoid downloads that cannot reasonably fit the user's storage/memory constraints.
 - Preserve upstream model-list customization where possible without weakening integrity.
 
+## Current source audit and implementation
+
+The app already has a pinned manifest format, relative-path validation, resumable `.part` files, per-artifact SHA-256 verification, disk-space preflight, and atomic promotion by rename. The new implementation hardens two gaps in the resume path:
+
+- A HTTP 206 response is accepted only when its `Content-Range` starts at the exact requested offset and declares the manifest's expected total size. Invalid range metadata deletes the partial file before retrying, preventing a bad append and avoiding repeated multi-GB checksum failures.
+- Every initial and redirected download URL must remain HTTPS and contain no URL user-info. HTTPS CDN and relative redirects remain supported.
+
+Pure-Java tests cover valid and invalid ranges, HTTPS redirects, downgrade rejection, and URL user-info rejection.
+
 ## Work items
 
 1. Trace built-in model metadata, remote model-list parsing, download/resume, storage paths, and model activation.
