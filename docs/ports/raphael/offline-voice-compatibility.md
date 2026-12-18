@@ -34,6 +34,8 @@ Spanish support follows the device's default locale and installed offline recogn
 
 The shared Android Java compile gate has now been merged to `main`; the next PR update will compile the TTS lifecycle change as part of the Android 0.6 app. No compile result is claimed yet.
 
+The shared Android compile workflow now bootstraps SDK 36 directly through the runner's `sdkmanager`; this branch is being rechecked against that corrected gate.
+
 ## Acceptance
 
 - No network speech fallback.
