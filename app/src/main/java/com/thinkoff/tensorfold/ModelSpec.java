@@ -8,9 +8,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A model the app can download and run: its name, its folder under the app's files, and the manifest asset that
- * lists its files. Everything that used to say "the model folder" asks the selected spec instead, so a second model
- * is one more entry here plus an engine that runs it.
+ * A model known to the app: its name, download folder and manifest. `engineReady` is a separate, evidence-based gate;
+ * a manifest or download path alone never establishes that the pinned engine supports the model architecture.
  *
  * Qwen4 keeps the folder "model" that every installed copy already has, so an update moves no files.
  */
@@ -62,12 +61,12 @@ final class ModelSpec {
             "2B dense · 8-bit on the phone", "minicpm5-2b", "minicpm5-2b.manifest.json", true,
             "Small. For short questions and everyday text.");
     /**
-     * LFM3-1.7B (Liquid AI, LFM Open License v1.0): a dense 1.7B hybrid of short convolutions and attention, BF16
-     * (3.5 GB), every weight on the GPU in 8 bits like MiniCPM5-2B. Its licence travels with the download.
+     * LFM3-1.7B (Liquid AI, LFM Open License v1.0): official BF16 safetensors download candidate.
+     * The pinned TensorFold config parser rejects model_type=lfm3, so this is not currently runnable.
      */
     static final ModelSpec LFM3_1_7B = new ModelSpec("lfm3-1.7b", "LFM3-1.7B",
-            "1.7B dense · 8-bit on the phone", "lfm3-1.7b", "lfm3-1.7b.manifest.json", true,
-            "The smallest download. For short questions and quick drafts.");
+            "1.7B hybrid · BF16 download · unsupported", "lfm3-1.7b", "lfm3-1.7b.manifest.json", false,
+            "Unavailable: the pinned TensorFold engine does not yet support the LFM3 architecture.");
 
     /**
      * MiniCPM5-15B-A2.5B (OpenBMB, Apache 2.0): a mixture of experts, 160 a layer with 16 in use, its experts in NVFP4

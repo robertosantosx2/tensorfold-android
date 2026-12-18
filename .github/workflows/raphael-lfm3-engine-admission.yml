@@ -1,0 +1,33 @@
+name: Pinned TensorFold model-architecture admission
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine-pin.json"
+      - "app/src/main/java/com/thinkoff/tensorfold/ModelSpec.java"
+      - "scripts/test-lfm3-engine-admission.sh"
+      - ".github/workflows/raphael-lfm3-engine-admission.yml"
+  push:
+    branches: [main]
+    paths:
+      - "engine-pin.json"
+      - "app/src/main/java/com/thinkoff/tensorfold/ModelSpec.java"
+      - "scripts/test-lfm3-engine-admission.sh"
+      - ".github/workflows/raphael-lfm3-engine-admission.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lfm3-admission:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: robertosantosx2/TensorFold
+          ref: b92329e6f02f66e12c71bcb8ae7a5312737b8679
+          path: engine
+      - name: Verify the pinned parser and app model gate agree
+        run: sh scripts/test-lfm3-engine-admission.sh
