@@ -22,7 +22,11 @@ That workflow:
 - does not determine whether the TensorFold APK builds;
 - must never be treated as evidence that TensorFold itself compiles, runs, or supports a model.
 
-Some TensorFold-side Hexagon kernel work has source lineage/adaptations from llama.cpp's ggml-hexagon kernels. That is kernel provenance, not a dependency on the llama.cpp runtime or its Android CPU library. Keep attribution and applicable license notices with the adapted code.
+TensorFold also contains a separate Hexagon kernel/diagnostic path. Its implementation and provenance must be assessed from its own source history and license notices; do not infer a runtime dependency on llama.cpp merely because both projects target Qualcomm Hexagon or use FastRPC. Any explicitly copied or adapted code must retain its own attribution and applicable license notices.
+
+## CPU backend boundary
+
+The pinned TensorFold Android engine currently builds the TensorFold Vulkan path. The llama.cpp b11960 cross-build and LFM3 GGUF host smoke are auxiliary experiments only. They do not add a TensorFold CPU backend, do not change the app's production engine, and do not count as TensorFold inference validation. A future optional llama.cpp app route would require explicit product approval and a separately named engine/model path.
 
 ## Required reporting language
 
