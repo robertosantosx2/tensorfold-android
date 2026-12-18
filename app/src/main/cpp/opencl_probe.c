@@ -318,7 +318,8 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
                 } else {
                     snprintf(out + strlen(out), sizeof(out)-strlen(out),
                              "  KERNEL_TEST=FAIL; stage=%s; error=%s (%d); max_abs_error=%.8g\n",
-                             stage, cl_error_name(test_rc), test_rc, max_error);                }
+                             stage, cl_error_name(test_rc), test_rc, max_error);
+                }
             }
         }
     }
