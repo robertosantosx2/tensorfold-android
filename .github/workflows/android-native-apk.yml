@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: robertosantosx2/TensorFold
-          ref: 05d22b75b5202a61d18deb08aaa6cdf0be0fec57
+          ref: f405f614f5540c2ecf29385f83e341c0ccb7c3b2
           path: engine
       - uses: actions/setup-java@v4
         with:
