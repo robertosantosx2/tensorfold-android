@@ -47,7 +47,7 @@ final class ModelPicker {
         body.setBackground(sheet);
 
         body.addView(text(a, "Choose a model", 19, Color.WHITE, true));
-        TextView lead = text(a, "They all run on this phone, with no internet after the download. Larger models know more; smaller ones take far less space and memory, but get more facts wrong.", 12.5f, MUTED, false);
+        TextView lead = text(a, "Choose a model to download. Whether it can run on this phone depends on the selected model, engine support and device hardware; a completed download is not proof of compatibility. Larger models need more storage and memory.", 12.5f, MUTED, false);
         lead.setPadding(0, dp(a, 4), 0, dp(a, 10));
         body.addView(lead);
         for (ModelSpec m : models) body.addView(card(a, m, m == current, v -> {
