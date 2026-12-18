@@ -27,6 +27,10 @@ The app pins TensorFold `android-0.6` at `b92329e6f02f66e12c71bcb8ae7a5312737b86
 - [ExecuTorch Android runtime](https://docs.pytorch.org/executorch/stable/llm/llama-demo-android.html)
 - [Third-party LFM3 ExecuTorch export](https://huggingface.co/experimentalmachines/LFM3-1.7B-ExecuTorch)
 
+## Existing app LFM3 asset is not the GGUF candidate
+
+The current app asset `lfm3-1.7b.manifest.json` pins `LiquidAI/LFM3-1.7B` revision `f382538cba9c99c6706a608e91c567c7b530b751` and downloads the BF16 `model.safetensors` (3,457,635,448 bytes), tokenizer/config/template and license. The pinned TensorFold Vulkan path quantizes that source during load. The official GGUF candidate is a different repository and artifact (`LiquidAI/LFM3-1.7B-GGUF`, Q4_K_M or QAD Q4_0). The CPU integration must add a separate immutable GGUF manifest/model folder and route it only to llama.cpp; do not silently replace the existing BF16 manifest or feed a GGUF file to the Vulkan loader.
+
 ## Recommended integration shape
 
 1. Build llama.cpp as an isolated, pinned Android `arm64-v8a` native dependency using the NDK. Initial build target: Android API 28, portable CPU, no Vulkan, no OpenCL, no CUDA, no server binary, no OpenMP dependency unless measured necessary.
