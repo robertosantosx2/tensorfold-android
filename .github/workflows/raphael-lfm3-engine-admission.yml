@@ -24,10 +24,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Keep the engine checkout synchronized with engine-pin.json; build-native.sh verifies the exact SHA.
+      - name: Read pinned TensorFold engine commit
+        id: engine-pin
+        run: |
+          commit="$(python3 -c 'import json; print(json.load(open("engine-pin.json", encoding="utf-8"))["commit"])')"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: robertosantosx2/TensorFold
-          ref: b92329e6f02f66e12c71bcb8ae7a5312737b8679
+          ref: ${{ steps.engine-pin.outputs.commit }}
           path: engine
       - name: Verify the pinned parser and app model gate agree
         run: sh scripts/test-lfm3-engine-admission.sh
