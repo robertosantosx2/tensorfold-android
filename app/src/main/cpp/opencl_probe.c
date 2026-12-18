@@ -12,6 +12,18 @@ typedef intptr_t cl_device_info;
 typedef void *cl_platform_id;
 typedef void *cl_device_id;
 #define CL_SUCCESS 0
+#define CL_DEVICE_TYPE_ALL 0xFFFFFFFFULL
+
+static const char *cl_error_name(cl_int rc) {
+    switch (rc) {
+        case 0: return "CL_SUCCESS";
+        case -1: return "CL_DEVICE_NOT_FOUND";
+        case -30: return "CL_INVALID_VALUE";
+        case -31: return "CL_INVALID_DEVICE_TYPE";
+        case -32: return "CL_INVALID_PLATFORM";
+        default: return "CL_UNKNOWN_ERROR";
+    }
+}
 #define CL_PLATFORM_PROFILE 0x0900
 #define CL_PLATFORM_VERSION 0x0901
 #define CL_PLATFORM_NAME 0x0902
@@ -67,7 +79,7 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
     cl_int rc = platforms(0, NULL, &count);
     if (rc != CL_SUCCESS || count == 0) {
         snprintf(out + strlen(out), sizeof(out) - strlen(out),
-                 "STATUS: NO_PLATFORM (error=%d count=%u)\n", rc, count);
+                 "STATUS: NO_PLATFORM (%s/%d count=%u)\n", cl_error_name(rc), rc, count);
         dlclose(lib);
         return (*env)->NewStringUTF(env, out);
     }
@@ -82,14 +94,14 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
         info_string(pinfo, ps[i], CL_PLATFORM_VERSION, version, sizeof(version));
         snprintf(out + strlen(out), sizeof(out) - strlen(out),
                  "platform[%u]: %s; vendor=%s; version=%s\n", i, name, vendor, version);
-        cl_uint dc = 0; rc = devices(ps[i], ~0ULL, 0, NULL, &dc);
+        cl_uint dc = 0; rc = devices(ps[i], CL_DEVICE_TYPE_ALL, 0, NULL, &dc);
         if (rc != CL_SUCCESS || dc == 0) {
             snprintf(out + strlen(out), sizeof(out) - strlen(out),
-                     "  devices: none or query failed (%d, count=%u)\n", rc, dc);
+                     "  devices: none or query failed (%s, %d, count=%u)\n", cl_error_name(rc), rc, dc);
             continue;
         }
         cl_device_id ds[8]; if (dc > 8) dc = 8;
-        rc = devices(ps[i], ~0ULL, dc, ds, NULL);
+        rc = devices(ps[i], CL_DEVICE_TYPE_ALL, dc, ds, NULL);
         for (cl_uint k = 0; rc == CL_SUCCESS && k < dc; ++k) {
             char dn[256], dv[256], dr[256], ext[1024];
             device_string(dinfo, ds[k], CL_DEVICE_NAME, dn, sizeof(dn));
