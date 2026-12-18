@@ -33,6 +33,8 @@ The app already has resumable downloads and SHA-256 model verification; the cata
 
 The shared Android Java compile gate has now been merged to `main`; the next PR update will exercise this branch against the same Android 0.6 compile task.
 
+The shared Android compile workflow now bootstraps SDK 36 directly through the runner's `sdkmanager`; this branch is being rechecked against that corrected gate.
+
 ## Acceptance
 
 - No claim that 6 GB is sufficient without on-device load/prefill/decode evidence.
