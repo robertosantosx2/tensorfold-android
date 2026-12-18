@@ -20,8 +20,8 @@ typedef void (*comp_free_fn)(ANeuralNetworksCompilation *);
 typedef int32_t (*comp_finish_fn)(ANeuralNetworksCompilation *);
 typedef int32_t (*exec_create_fn)(ANeuralNetworksCompilation *, ANeuralNetworksExecution **);
 typedef void (*exec_free_fn)(ANeuralNetworksExecution *);
-typedef int32_t (*exec_input_fn)(ANeuralNetworksExecution *, int32_t, const OperandType *, const void *, size_t);
-typedef int32_t (*exec_output_fn)(ANeuralNetworksExecution *, int32_t, const OperandType *, void *, size_t);
+typedef int32_t (*exec_input_fn)(ANeuralNetworksExecution *, int32_t, const ANeuralNetworksOperandType *, const void *, size_t);
+typedef int32_t (*exec_output_fn)(ANeuralNetworksExecution *, int32_t, const ANeuralNetworksOperandType *, void *, size_t);
 typedef int32_t (*compute_fn)(ANeuralNetworksExecution *);
 
 #define NN_TENSOR_FLOAT32 ANEURALNETWORKS_TENSOR_FLOAT32
