@@ -35,6 +35,6 @@ public final class ModelDownloadPolicyTest {
         rejected("https://huggingface.co/a", "file:///etc/passwd");
         rejected("https://huggingface.co/a", "https://user:pass@cdn.example/b");
         rejected("http://huggingface.co/a", "https://cdn.example/b");
-        System.out.println("ModelDownloadPolicyTest: 15 checks passed");
+        System.out.println("ModelDownloadPolicyTest: 16 checks passed");
     }
 }
