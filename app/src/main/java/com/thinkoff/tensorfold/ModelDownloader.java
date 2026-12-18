@@ -674,6 +674,11 @@ final class ModelDownloader {
             int code = conn.getResponseCode();
             boolean append;
             if (code == HttpURLConnection.HTTP_PARTIAL && existing > 0) {
+                String range = conn.getHeaderField("Content-Range");
+                if (!ModelDownloadPolicy.validContentRange(range, existing, f.size)) {
+                    part.delete();
+                    throw new IOException("Invalid Content-Range for " + f.path + ": " + range);
+                }
                 append = true;
             } else if (code == HttpURLConnection.HTTP_OK) {
                 append = false;
@@ -731,7 +736,7 @@ final class ModelDownloader {
     private HttpURLConnection openFollowingRedirects(String urlStr, long rangeStart) throws IOException {
         String current = urlStr;
         for (int hops = 0; hops < MAX_REDIRECTS; hops++) {
-            HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) ModelDownloadPolicy.requireHttps(current).openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
@@ -751,7 +756,7 @@ final class ModelDownloader {
                 String loc = conn.getHeaderField("Location");
                 conn.disconnect();
                 if (loc == null || loc.isEmpty()) throw new IOException("Redirect without Location");
-                current = new URL(new URL(current), loc).toString();
+                current = ModelDownloadPolicy.resolveHttpsRedirect(current, loc).toString();
                 continue;
             }
             return conn;
