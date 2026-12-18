@@ -1,9 +1,26 @@
 name: Connect tool protocol unit tests
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/src/main/java/com/thinkoff/tensorfold/ConnectHttp.java"
+      - "app/src/main/java/com/thinkoff/tensorfold/ConnectTools.java"
+      - "app/src/main/java/com/thinkoff/tensorfold/ChatContext.java"
+      - "tests/ConnectHttpTest.java"
+      - "tests/ConnectToolsTest.java"
+      - "scripts/test-connect-tools.sh"
+      - ".github/workflows/raphael-connect-tools.yml"
   push:
-    branches:
-      - port/raphael-connect-api
+    branches: [main]
+    paths:
+      - "app/src/main/java/com/thinkoff/tensorfold/ConnectHttp.java"
+      - "app/src/main/java/com/thinkoff/tensorfold/ConnectTools.java"
+      - "app/src/main/java/com/thinkoff/tensorfold/ChatContext.java"
+      - "tests/ConnectHttpTest.java"
+      - "tests/ConnectToolsTest.java"
+      - "scripts/test-connect-tools.sh"
+      - ".github/workflows/raphael-connect-tools.yml"
 
 permissions:
   contents: read
