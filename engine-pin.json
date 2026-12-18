@@ -5,6 +5,7 @@
   "zig_version": "0.17.0",
   "ndk_version": "27.2",
   "library": "libtensorfold_vulkan.so (vulkan_m1/build_android_lib.sh)",
+  "cpu_reference_kernels": "TensorFold/vulkan_m1/cpu_dense_kernels.zig (host-tested primitives; not a generation backend)",
   "abi": [
     "tf_vk_chat_generate_messages",
     "tf_vk_chat_stop",
