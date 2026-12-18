@@ -237,6 +237,18 @@ public final class ChatActivity extends Activity implements FaceStage {
      */
     private Boolean gpuSelfCheck(String modelPath) {
         String key = gpuCheckKey();
+        // The pinned native engine requires Vulkan 1.2 and 16-bit storage-buffer access.
+        // Check these before entering JNI: unsupported drivers can terminate the process.
+        String capabilityReport = VulkanProbe.describe();
+        VulkanCapabilityPolicy.Status capability = VulkanCapabilityPolicy.evaluate(capabilityReport);
+        if (capability != VulkanCapabilityPolicy.Status.SUPPORTED) {
+            String blocked = capability == VulkanCapabilityPolicy.Status.UNSUPPORTED ? "unsupported" : "unknown";
+            getPreferences(0).edit().putString(key, blocked)
+                    .putString(GPU_CHECK_ANSWER, "Vulkan preflight blocked engine startup (" + blocked + ").\\n" + capabilityReport)
+                    .remove(EngineSetup.gpuOverrideKey(this)).apply();
+            android.util.Log.w("TensorFold", "Vulkan preflight blocked engine startup: " + blocked + "\\n" + capabilityReport);
+            return false;
+        }
         String verdict = getPreferences(0).getString(key, null);
         if (verdict == null) {
             onUi(() -> setStatus("Checking this phone's GPU (once)…", MAGENTA, true));
@@ -603,26 +615,32 @@ public final class ChatActivity extends Activity implements FaceStage {
     private void showGpuUnsupported(AssistantBubble reply) {
         reply.body.setTextColor(DOT_ERROR);
         reply.body.setTypeface(null, Typeface.NORMAL);
-        boolean crashed = GPU_CHECK_CRASH.equals(getPreferences(0).getString(gpuCheckKey(), null));
-        reply.body.setText("This phone's GPU isn't supported yet (chip " + socName() + ", " + GpuInfo.describe()
-                + "). " + (crashed ? "The model's start-up check closed the app here, so it can't run on this phone yet. "
-                                   : "The model's start-up check gave a wrong answer, so its replies here would be garbage. ")
-                + "LocalFrontier is tested on the Galaxy Z Fold8 and Galaxy S26 Ultra; another phone's GPU driver "
-                + "can give different results even with the same chip. Support for more phones is coming. To help, tap "
-                + "Copy details and send them to us (GitHub issue or support@localfrontier.app).");
-        setStatus("GPU not supported yet", DOT_ERROR, false);
-        new AlertDialog.Builder(this)
-                .setTitle("GPU not supported yet")
-                .setMessage(crashed
-                        ? "The start-up check closed the app on this phone (" + socName() + "). You can try again, but "
-                            + "it will most likely close again."
-                        : "The start-up check failed on this phone (" + socName() + "), so answers would be "
-                            + "wrong. You can still try, but expect garbage.")
+        String verdict = getPreferences(0).getString(gpuCheckKey(), null);
+        boolean blockedByCapabilities = "unsupported".equals(verdict) || "unknown".equals(verdict);
+        boolean crashed = GPU_CHECK_CRASH.equals(verdict);
+        String explanation = blockedByCapabilities
+                ? "The Vulkan preflight blocked startup because the device does not expose all required capabilities (Vulkan 1.2 and 16-bit storage-buffer access), or the probe could not verify them. "
+                : crashed
+                    ? "The model's previous start-up check closed the app here. "
+                    : "The model's start-up check gave a wrong answer, so its replies here would be unreliable. ";
+        reply.body.setText("This phone's GPU cannot run the current TensorFold engine safely (chip " + socName() + ", "
+                + GpuInfo.describe() + "). " + explanation
+                + "The CPU fallback has not been validated in this build. Tap Copy details to share the hardware report.");
+        setStatus("GPU backend unavailable", DOT_ERROR, false);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle("GPU backend unavailable")
+                .setMessage(blockedByCapabilities
+                        ? "TensorFold requires Vulkan 1.2 and storageBuffer16BitAccess. This device does not meet that gate (or the probe was inconclusive), so engine startup has been blocked before JNI."
+                        : crashed
+                            ? "The previous start-up check closed the app on this phone (" + socName() + ")."
+                            : "The start-up check failed on this phone (" + socName() + "), so answers may be unreliable.")
                 .setPositiveButton("OK", null)
-                .setNeutralButton("Copy details", (d, w) -> copyDiagnostics())
-                .setNegativeButton("Try anyway", (d, w) ->
-                        getPreferences(0).edit().putBoolean(EngineSetup.gpuOverrideKey(this), true).apply())
-                .show();
+                .setNeutralButton("Copy details", (d, w) -> copyDiagnostics());
+        if (!blockedByCapabilities) {
+            dialog.setNegativeButton("Try anyway", (d, w) ->
+                    getPreferences(0).edit().putBoolean(EngineSetup.gpuOverrideKey(this), true).apply());
+        }
+        dialog.show();
     }
 
     private LinearLayout splitRow;
