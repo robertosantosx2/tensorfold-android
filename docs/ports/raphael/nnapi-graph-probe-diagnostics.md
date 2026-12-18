@@ -1,6 +1,6 @@
 # Raphael NNAPI graph probe diagnostics
 
-The Raphael report in upstream Android issue #11 showed `MODEL_BUILD_ERROR: 4` (`ANEURALNETWORKS_BAD_DATA`) before any per-device support query could run. The old probe collapsed every construction stage into that one line, so it could not distinguish a malformed operand, constant value, operation, graph IO declaration, or model finalization.
+The Raphael report in upstream Android issue #11 showed `MODEL_BUILD_ERROR: 4` (`ANEURALNETWORKS_BAD_DATA`) before any per-device support query could run. The root cause was a wrong operand enum: the probe used value `2` for `INT32`, but NNAPI defines `ANEURALNETWORKS_INT32 = 1` and `ANEURALNETWORKS_UINT32 = 2`. The activation operand was therefore declared as UINT32, making the ADD model invalid and producing `BAD_DATA`. The probe now uses the correct INT32 value. It also reports the exact failing API stage so future construction errors are actionable.
 
 This change reports the exact failing NNAPI API stage and maps the returned status code to its symbolic name. It also uses a one-element `bool` result array for `ANeuralNetworksModel_getSupportedOperationsForDevices`, matching the API's per-operation result contract (the test graph currently contains one operation).
 
