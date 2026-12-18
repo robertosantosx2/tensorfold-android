@@ -10,6 +10,18 @@ App base: current fork main, initially inherited from upstream app 0.6.
 
 The app uses Android's on-device speech recognizer and Android TextToSpeech. Listening is disabled while the model generates and speaks (semiduplex). The recognizer/TTS depend on system-provided offline services and language packs; Spanish offline availability is not established for this target.
 
+## Current source audit and implementation
+
+The app already:
+- Requires Android 12+ and checks `SpeechRecognizer.isOnDeviceRecognitionAvailable`.
+- Requests the system-default locale and `EXTRA_PREFER_OFFLINE=true` for recognition.
+- Selects a matching TTS voice only when `Voice.isNetworkConnectionRequired()` is false; it does not silently fall back to a network voice.
+- Uses a foreground-only half-duplex loop and destroys the recognizer between listening turns.
+
+The port now shuts down the TextToSpeech service when Voice is stopped, rather than retaining it for the lifetime of the activity. If stop occurs during asynchronous TTS initialization, the completion callback observes the inactive state and releases the service. This reduces idle voice memory pressure; the impact still needs runtime measurement.
+
+Spanish support follows the device's default locale and installed offline recognizer/TTS packs. The actual Spanish offline service availability on Raphael remains unverified.
+
 ## Work items
 
 1. Trace SpeechLoop/SpeechText lifecycle, permission handling, recognizer creation, audio focus, cancellation, and TTS shutdown.
