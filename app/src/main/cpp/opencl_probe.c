@@ -404,11 +404,11 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
                                                        matmul_stage, sizeof(matmul_stage));
                 if (matmul_rc == CL_SUCCESS && matmul_error <= 1e-5f) {
                     snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                             "  MATMUL_TEST=PASS; shape=2x3*3x2; max_abs_error=%.8g\\n",
+                             "  MATMUL_TEST=PASS; shape=2x3*3x2; max_abs_error=%.8g\n",
                              matmul_error);
                 } else {
                     snprintf(out + strlen(out), sizeof(out)-strlen(out),
-                             "  MATMUL_TEST=FAIL; stage=%s; error=%s (%d); max_abs_error=%.8g\\n",
+                             "  MATMUL_TEST=FAIL; stage=%s; error=%s (%d); max_abs_error=%.8g\n",
                              matmul_stage, cl_error_name(matmul_rc), matmul_rc, matmul_error);
                 }
             }
