@@ -27,10 +27,11 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "ndk;27.2.12479018"
       - name: Cross-compile llama.cpp CPU library for Android 10+
-        env:
-          LLAMA_CPP_DIR: ${{ github.workspace }}/llama.cpp
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
-        run: sh scripts/build-llama-cpp-android.sh
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_NDK_HOME="$SDK_ROOT/ndk/27.2.12479018"
+          export LLAMA_CPP_DIR="$GITHUB_WORKSPACE/llama.cpp"
+          sh scripts/build-llama-cpp-android.sh
       - uses: actions/upload-artifact@v4
         with:
           name: llama-cpp-android-arm64-cpu
