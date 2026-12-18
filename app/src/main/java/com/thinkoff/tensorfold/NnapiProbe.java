@@ -20,5 +20,6 @@ final class NnapiProbe {
         return report;
     }
 
-    private static native String probeNative();\n    private static native String probeGraphNative();
+    private static native String probeNative();
+    private static native String probeGraphNative();
 }
