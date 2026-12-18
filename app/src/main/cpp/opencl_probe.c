@@ -79,7 +79,7 @@ Java_com_thinkoff_tensorfold_OpenClProbe_probeNative(JNIEnv *env, jclass cls) {
     cl_int rc = platforms(0, NULL, &count);
     if (rc != CL_SUCCESS || count == 0) {
         snprintf(out + strlen(out), sizeof(out) - strlen(out),
-                 "STATUS: NO_PLATFORM (error=%d count=%u)\n", rc, count);
+                 "STATUS: NO_PLATFORM (%s/%d count=%u)\n", cl_error_name(rc), rc, count);
         dlclose(lib);
         return (*env)->NewStringUTF(env, out);
     }
