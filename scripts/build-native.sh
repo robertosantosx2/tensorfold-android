@@ -35,7 +35,7 @@ sh "$TENSORFOLD_ENGINE_DIR/vulkan_m1/build_android_lib.sh"
 "$TOOL/bin/llvm-strip" --strip-debug -o "$JNI/libtensorfold_vulkan_probe.so" "$VK_OUT_DIR/libtensorfold_vulkan_probe.so"
 "$TOOL/bin/aarch64-linux-android28-clang" -O2 -fPIC -shared "$ROOT/app/src/main/cpp/opencl_probe.c" \
   -ldl -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_opencl_probe.so -o "$VK_OUT_DIR/libtensorfold_opencl_probe.so"
-"$TOOL/bin/aarch64-linux-android28-clang" -O2 -fPIC -shared "$ROOT/app/src/main/cpp/nnapi_probe.c" \
+"$TOOL/bin/aarch64-linux-android28-clang" -O2 -fPIC -shared "$ROOT/app/src/main/cpp/nnapi_probe.c" "$ROOT/app/src/main/cpp/nnapi_graph_probe.c" \
   -ldl -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_nnapi_probe.so -o "$VK_OUT_DIR/libtensorfold_nnapi_probe.so"
 "$TOOL/bin/aarch64-linux-android28-clang" -O2 -march=armv8-a+simd -fPIC -shared "$ROOT/app/src/main/cpp/cpu_probe.c" \
   -Wl,-z,max-page-size=16384 -Wl,-soname,libtensorfold_cpu_probe.so -o "$VK_OUT_DIR/libtensorfold_cpu_probe.so"
