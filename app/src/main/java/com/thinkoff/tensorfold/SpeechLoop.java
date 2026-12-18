@@ -39,6 +39,7 @@ final class SpeechLoop {
     private TextToSpeech tts;
     private Voice normalVoice;
     private boolean active, foreground, generating, ready, initializing, destroyed;
+    private boolean onDeviceRecognition;
     private boolean permissionPending;
     private int silenceMillis = 1500;
     private SpeechText.Stream stream = new SpeechText.Stream();
@@ -50,10 +51,12 @@ final class SpeechLoop {
     void foreground() { foreground = true; if (active && ready && !permissionPending) listenLater(); }
     void toggle() {
         if (active) { stop(); return; }
-        if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) {
-            host.voiceStatus("On-device speech recognition is unavailable. Text chat still works.");
+        if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
+            host.voiceStatus("No speech recognition service is available. Text chat still works.");
             return;
         }
+        onDeviceRecognition = Build.VERSION.SDK_INT >= 31
+                && SpeechRecognizer.isOnDeviceRecognitionAvailable(activity);
         active = true;
         silenceRetries = 0;
         host.voiceActive(true);
@@ -74,7 +77,8 @@ final class SpeechLoop {
         if (ready) { listenLater(); return; }
         if (initializing) return;
         initializing = true;
-        host.voiceStatus("Preparing on-device voice…");
+        host.voiceStatus(onDeviceRecognition ? "Preparing on-device voice…" :
+                "Preparing speech service… offline recognition is not guaranteed.");
         if (tts != null) tts.shutdown();
         tts = new TextToSpeech(activity, status -> main.post(() -> {
             initializing = false;
@@ -138,19 +142,21 @@ final class SpeechLoop {
             main.postDelayed(listenTask, 650);
     }
     private void listen() {
-        if (Build.VERSION.SDK_INT < 31) { fail("On-device voice requires Android 12 or later."); return; }
         if (!active || !foreground || generating || pending != 0 || destroyed) return;
         disposeRecognizer();
         final int epoch = recognitionEpoch;
         try {
-            recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity);
+            recognizer = onDeviceRecognition
+                    ? SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
+                    : SpeechRecognizer.createSpeechRecognizer(activity);
             recognizer.setRecognitionListener(new RecognitionListener() {
                 private boolean valid() { return epoch == recognitionEpoch && active && foreground && !destroyed; }
                 public void onReadyForSpeech(Bundle b) { if (valid()) { host.stageState("listening"); host.voiceStatus("Listening… tap Voice off to pause"); } }
                 public void onBeginningOfSpeech() { }
                 public void onRmsChanged(float rms) { }
                 public void onBufferReceived(byte[] bytes) { }
-                public void onEndOfSpeech() { if (valid()) { host.stageState("idle"); host.voiceStatus("Recognizing on device…"); } }
+                public void onEndOfSpeech() { if (valid()) { host.stageState("idle"); host.voiceStatus(onDeviceRecognition ? "Recognizing on device…" :
+                        "Recognizing with the system speech service…"); } }
                 public void onPartialResults(Bundle b) {
                     if (!valid()) return;
                     ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -181,6 +187,7 @@ final class SpeechLoop {
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
+            // This is only a preference hint: a RecognitionService may ignore it or use network access.
             intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
             PhoneControl.expect(activity, intent);
@@ -188,7 +195,7 @@ final class SpeechLoop {
             intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, (long) silenceMillis);
             intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, (long) silenceMillis);
             recognizer.startListening(intent);
-        } catch (RuntimeException e) { fail("On-device recognition could not start: " + e.getMessage()); }
+        } catch (RuntimeException e) { fail("Speech recognition could not start: " + e.getMessage()); }
     }
     void generationStarted() {
         generating = true;
