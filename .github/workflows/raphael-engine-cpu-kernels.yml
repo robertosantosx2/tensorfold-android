@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: robertosantosx2/TensorFold
+          # Pinned to the current TensorFold PR #15 head; advance this SHA with that PR.
           ref: 07ccac15189c161bb7d8b1b97abadfcbf40daadb
           path: engine
           persist-credentials: false
