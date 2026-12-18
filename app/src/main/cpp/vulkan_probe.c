@@ -78,6 +78,8 @@ Java_com_thinkoff_tensorfold_VulkanProbe_probeNative(JNIEnv *env, jclass cls) {
             features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
             features.pNext = &storage16;
             get_features2(devices[i], &features);
+            APPEND("  shaderStorageBufferArrayDynamicIndexing: %s\n",
+                   features.features.shaderStorageBufferArrayDynamicIndexing ? "true" : "false");
             APPEND("  storageBuffer16BitAccess: %s\n", storage16.storageBuffer16BitAccess ? "true" : "false");
         } else {
             APPEND("  storageBuffer16BitAccess: not queryable (device API < 1.1 or properties2 unavailable)\n");
