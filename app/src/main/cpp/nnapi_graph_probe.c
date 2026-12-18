@@ -5,22 +5,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-
-typedef struct ANeuralNetworksModel ANeuralNetworksModel;
-typedef struct ANeuralNetworksCompilation ANeuralNetworksCompilation;
-typedef struct ANeuralNetworksExecution ANeuralNetworksExecution;
-typedef struct ANeuralNetworksDevice ANeuralNetworksDevice;
-typedef struct {
-    int32_t type;
-    uint32_t dimensionCount;
-    const uint32_t *dimensions;
-    float scale;
-    int32_t zeroPoint;
-} OperandType;
+#include <android/NeuralNetworks.h>
 
 typedef int32_t (*model_create_fn)(ANeuralNetworksModel **);
 typedef void (*model_free_fn)(ANeuralNetworksModel *);
-typedef int32_t (*add_operand_fn)(ANeuralNetworksModel *, const OperandType *);
+typedef int32_t (*add_operand_fn)(ANeuralNetworksModel *, const ANeuralNetworksOperandType *);
 typedef int32_t (*set_value_fn)(ANeuralNetworksModel *, int32_t, const void *, size_t);
 typedef int32_t (*add_operation_fn)(ANeuralNetworksModel *, int32_t, uint32_t, const uint32_t *, uint32_t, const uint32_t *);
 typedef int32_t (*identify_io_fn)(ANeuralNetworksModel *, uint32_t, const uint32_t *, uint32_t, const uint32_t *);
@@ -35,9 +24,9 @@ typedef int32_t (*exec_input_fn)(ANeuralNetworksExecution *, int32_t, const Oper
 typedef int32_t (*exec_output_fn)(ANeuralNetworksExecution *, int32_t, const OperandType *, void *, size_t);
 typedef int32_t (*compute_fn)(ANeuralNetworksExecution *);
 
-#define NN_TENSOR_FLOAT32 3
-#define NN_INT32 1
-#define NN_ADD 0
+#define NN_TENSOR_FLOAT32 ANEURALNETWORKS_TENSOR_FLOAT32
+#define NN_INT32 ANEURALNETWORKS_INT32
+#define NN_ADD ANEURALNETWORKS_ADD
 #define LOAD(name, type) type name = (type)dlsym(lib, "ANeuralNetworks" #name)
 
 static const char *nnapi_error_name(int32_t rc) {
@@ -70,8 +59,8 @@ static int32_t make_graph(ANeuralNetworksModel **model_out,
                           char *failed_stage, size_t failed_stage_cap) {
     int32_t rc;
     const uint32_t dims[1] = {4};
-    const OperandType tensor = {NN_TENSOR_FLOAT32, 1, dims, 0.0f, 0};
-    const OperandType activation = {NN_INT32, 0, NULL, 0.0f, 0};
+    const ANeuralNetworksOperandType tensor = {NN_TENSOR_FLOAT32, 1, dims, 0.0f, 0};
+    const ANeuralNetworksOperandType activation = {NN_INT32, 0, NULL, 0.0f, 0};
 
     snprintf(failed_stage, failed_stage_cap, "Model_create");
     rc = create(model_out);
@@ -85,7 +74,7 @@ static int32_t make_graph(ANeuralNetworksModel **model_out,
         if (rc) return rc;
     }
 
-    const int32_t no_fuse = 0; /* ANEURALNETWORKS_FUSED_NONE */
+    const int32_t no_fuse = ANEURALNETWORKS_FUSED_NONE;
     snprintf(failed_stage, failed_stage_cap, "Model_setOperandValue[2]");
     rc = set_value(*model_out, 2, &no_fuse, sizeof(no_fuse));
     if (rc) return rc;
