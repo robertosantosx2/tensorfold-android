@@ -1,0 +1,22 @@
+name: Offline voice locale policy tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [fix/voice-locale-preference]
+
+permissions:
+  contents: read
+
+jobs:
+  locale-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run locale policy tests
+        run: sh scripts/test-speech-locale.sh
