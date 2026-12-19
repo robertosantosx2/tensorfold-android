@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/robertosantosx2/TensorFold",
   "branch": "android-0.6",
-  "commit": "8c21e4be6da76d02b4764f7bcbae5358b9247906",
+  "commit": "1dfeca8b99d38e166dc78af84cfc92ecea6be5e1",
   "zig_version": "0.17.0",
   "ndk_version": "27.2",
   "library": "libtensorfold_vulkan.so (vulkan_m1/build_android_lib.sh)",
