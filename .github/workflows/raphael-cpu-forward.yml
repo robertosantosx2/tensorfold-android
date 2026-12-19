@@ -53,6 +53,14 @@ jobs:
           zig test --dep cpu_kernels -Mroot=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
           zig test --dep cpu_forward --dep cpu_kernels --dep safetensors -Mroot=vulkan_m1/cpu_dense_weights.zig --dep cpu_kernels -Mcpu_forward=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -Msafetensors=engines/vulkan_tf/src/safetensors.zig -O ReleaseFast
 
+      - name: Format and capture Raphael LFM3 model assembler
+        working-directory: TensorFold
+        run: |
+          zig fmt vulkan_m1/cpu_dense_model.zig
+          echo "FORMATTED_CPU_DENSE_MODEL_BEGIN"
+          base64 -w0 vulkan_m1/cpu_dense_model.zig
+          echo
+          echo "FORMATTED_CPU_DENSE_MODEL_END"
       - name: Test Raphael LFM3 checkpoint model assembly
         working-directory: TensorFold
         run: |
