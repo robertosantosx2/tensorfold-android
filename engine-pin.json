@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/robertosantosx2/TensorFold",
   "branch": "android-0.6",
-  "commit": "e22e1e287c622921ef0406b567a2865d8c114f7c",
+  "commit": "dfd434519e8805482f3ad855a677719bdea946c2",
   "zig_version": "0.17.0",
   "ndk_version": "27.2",
   "library": "libtensorfold_vulkan.so (vulkan_m1/build_android_lib.sh)",
@@ -12,5 +12,5 @@
     "tf_chat_stop"
   ],
   "npu_library": "libhmx_prefill_skel.so (vulkan_m1/hmx/build_skel.sh: MIT kernels adapted from llama.cpp ggml-hexagon, no Qualcomm SDK source compiled in; built with Hexagon SDK 6.7 tools, v81)",
-  "note": "Includes the Raphael scalar CPU reference primitives merged in TensorFold commit e22e1e287c622921ef0406b567a2865d8c114f7c (Q4/Q8 projection, RMSNorm, SwiGLU, LFM3 convolution/state, RoPE preparation and causal attention). These primitives are not yet a complete CPU LFM3 forward backend and are not dispatched by Android JNI. The app still uses the Vulkan-only generation ABI; Raphael remains blocked by the stock Adreno 640 Vulkan feature set."
+  "note": "Includes the Raphael scalar CPU reference primitives plus a synthetic one-token LFM3 forward orchestrator in TensorFold commit 0a9ae6ee6a2092ca7a37527a2f0e8b0bc34ca3d9. The orchestrator accepts caller-loaded matrices and state; it is not yet connected to a checkpoint loader or Android JNI and is not dispatched by Android JNI. The app still uses the Vulkan-only generation ABI; Raphael remains blocked by the stock Adreno 640 Vulkan feature set. The host test pin also includes conservative memory-admission arithmetic."
 }

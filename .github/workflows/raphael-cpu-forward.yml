@@ -43,9 +43,12 @@ jobs:
         with:
           version: 0.17.0
           use-cache: false
+      # Pin validation includes the synthetic forward fixture and shared embedding-row decode; checkpoint integration remains separate.
       - name: Format and test Raphael CPU operators and incremental LFM3 forward
         working-directory: TensorFold
         run: |
-          zig fmt --check vulkan_m1/cpu_dense_kernels.zig vulkan_m1/cpu_dense_forward.zig
+          zig fmt --check vulkan_m1/cpu_dense_kernels.zig vulkan_m1/cpu_dense_forward.zig vulkan_m1/cpu_dense_weights.zig
           zig test vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
+          zig test vulkan_m1/cpu_memory_budget.zig -O ReleaseFast
           zig test --dep cpu_kernels -Mroot=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -O ReleaseFast
+          zig test --dep cpu_forward --dep cpu_kernels --dep safetensors -Mroot=vulkan_m1/cpu_dense_weights.zig --dep cpu_kernels -Mcpu_forward=vulkan_m1/cpu_dense_forward.zig -Mcpu_kernels=vulkan_m1/cpu_dense_kernels.zig -Msafetensors=engines/vulkan_tf/src/safetensors.zig -O ReleaseFast
