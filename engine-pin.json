@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/robertosantosx2/TensorFold",
   "branch": "android-0.6",
-  "commit": "5efda093c179c982c7dd543b24724ea487ffe652",
+  "commit": "30c44d6f95620580b40f497149e2ebd483b2e3e7",
   "zig_version": "0.17.0",
   "ndk_version": "27.2",
   "library": "libtensorfold_vulkan.so (vulkan_m1/build_android_lib.sh)",
@@ -12,5 +12,5 @@
     "tf_chat_stop"
   ],
   "npu_library": "libhmx_prefill_skel.so (vulkan_m1/hmx/build_skel.sh: MIT kernels adapted from llama.cpp ggml-hexagon, no Qualcomm SDK source compiled in; built with Hexagon SDK 6.7 tools, v81)",
-  "note": "Includes Raphael CPU Q4/Q8 reference kernels, synthetic incremental LFM3 forward, zero-copy Safetensors tensor adapters, memory admission, and the new 24-layer LFM3 CPU model assembler. The assembler is host-tested only; JNI dispatch, tokenizer/prompt handling, chat generation, real-checkpoint execution and on-device inference are not yet integrated."
+  "note": "Includes Raphael CPU Q4/Q8 reference kernels, synthetic incremental LFM3 forward, zero-copy Safetensors tensor adapters, memory admission, and the merged 24-layer LFM3 CPU model assembler. The assembler is host-tested only; JNI dispatch, tokenizer/prompt handling, chat generation, real-checkpoint execution and on-device inference are not yet integrated."
 }
